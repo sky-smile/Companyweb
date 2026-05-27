@@ -8,4 +8,6 @@ export interface AuthenticatedAdmin {
   roles: string[];
   permissions: string[];
   tokenVersion: number;
+  failedLoginAttempts: number;
+  lockedUntil: Date | null;
 }

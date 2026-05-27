@@ -60,6 +60,32 @@ export class AuthRepository {
     return admin as AuthenticatedAdmin;
   }
 
+  /** 记录一次登录失败，返回当前连续失败次数 */
+  async recordFailedLogin(id: string): Promise<number> {
+    await this.adminUserRepository
+      .createQueryBuilder()
+      .update()
+      .set({ failedLoginAttempts: () => 'failed_login_attempts + 1' })
+      .where('id = :id', { id })
+      .execute();
+
+    const admin = await this.adminUserRepository.findOne({ where: { id }, select: ['failedLoginAttempts'] });
+    return admin?.failedLoginAttempts ?? 0;
+  }
+
+  /** 锁定账户至指定时间 */
+  async lockAccount(id: string, lockedUntil: Date): Promise<void> {
+    await this.adminUserRepository.update(id, { lockedUntil });
+  }
+
+  /** 登录成功后重置失败计数和锁定状态 */
+  async resetFailedLoginAttempts(id: string): Promise<void> {
+    await this.adminUserRepository.update(id, {
+      failedLoginAttempts: 0,
+      lockedUntil: null,
+    });
+  }
+
   private toAuthenticatedAdmin(adminUser: AdminUserEntity): AuthenticatedAdmin {
     const adminUserRoles = adminUser.adminUserRoles ?? [];
     const roles = adminUserRoles.map((item) => item.role.code);
@@ -77,6 +103,8 @@ export class AuthRepository {
       roles,
       permissions: Array.from(new Set(permissions)),
       tokenVersion: adminUser.tokenVersion,
+      failedLoginAttempts: adminUser.failedLoginAttempts,
+      lockedUntil: adminUser.lockedUntil,
     };
   }
 }
