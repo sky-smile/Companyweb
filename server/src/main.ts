@@ -20,9 +20,23 @@ async function bootstrap(): Promise<void> {
   const uploadDir = configService.get<string>('upload.dir', 'uploads');
   const corsOrigins = configService.get<string>('cors.origins', 'http://localhost:3000,http://localhost:3001,http://localhost:4001,http://localhost:4100');
 
+  // 解析并验证 CORS 源，过滤无效 URL
+  const origins = corsOrigins
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter((origin) => {
+      try {
+        new URL(origin);
+        return true;
+      } catch {
+        console.warn(`[CORS] 忽略无效的源: ${origin}`);
+        return false;
+      }
+    });
+
   app.setGlobalPrefix(globalPrefix);
   app.enableCors({
-    origin: corsOrigins.split(',').map((origin) => origin.trim()),
+    origin: origins,
     credentials: true,
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
     allowedHeaders: 'Content-Type, Authorization, Accept',
