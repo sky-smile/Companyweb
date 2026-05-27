@@ -21,7 +21,7 @@ const quickLinks = [
   { title: '新闻管理', description: '发布新闻、管理分类', route: '/content/news', icon: <FileTextOutlined />, color: '#52c41a', permission: 'news:view' },
   { title: '公告管理', description: '维护公告与置顶状态', route: '/content/announcements', icon: <BellOutlined />, color: '#faad14', permission: 'announcement:view' },
   { title: '产品管理', description: '维护产品分类和详情', route: '/content/products', icon: <AppstoreOutlined />, color: '#722ed1', permission: 'product:view' },
-  { title: '站点内容', description: '首页、关于我们、联系我们', route: '/site/pages', icon: <SettingOutlined />, color: '#13c2c2', permission: 'site-page:view' },
+  { title: '站点内容', description: '首页、联系我们', route: '/site/pages', icon: <SettingOutlined />, color: '#13c2c2', permission: 'site-page:view' },
   { title: '媒体中心', description: '上传图片和文件资源', route: '/media/upload', icon: <PictureOutlined />, color: '#eb2f96', permission: 'upload:image' },
 ];
 

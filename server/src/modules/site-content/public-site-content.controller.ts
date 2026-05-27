@@ -10,11 +10,6 @@ export class PublicSiteContentController {
     return this.siteContentService.getHomeContent();
   }
 
-  @Get('about')
-  getAbout() {
-    return this.siteContentService.getAboutContent();
-  }
-
   @Get('contact')
   getContact() {
     return this.siteContentService.getContactContent();

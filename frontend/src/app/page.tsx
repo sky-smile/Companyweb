@@ -158,7 +158,7 @@ export default async function HomePage() {
 
           {/* 了解更多 */}
           <div style={{ marginTop: 8 }}>
-            <Link href="/about" className="about-cta-link" style={{
+            <Link href="/company" className="about-cta-link" style={{
               display: 'inline-flex',
               alignItems: 'center',
               gap: 8,

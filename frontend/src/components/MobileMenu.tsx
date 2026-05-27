@@ -5,7 +5,7 @@ import Link from 'next/link';
 
 const navItems = [
   { href: '/', label: '首页' },
-  { href: '/about', label: '关于我们' },
+  { href: '/company', label: '关于我们' },
   { href: '/products', label: '产品中心' },
   { href: '/news', label: '新闻中心' },
   { href: '/announcements', label: '公告' },

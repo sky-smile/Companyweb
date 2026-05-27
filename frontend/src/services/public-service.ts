@@ -33,13 +33,6 @@ export const publicService = {
     });
   },
 
-  getAbout() {
-    return fetchApi<SitePageContent>('/public/about', {
-      revalidate: CACHE_DURATION.LONG,
-      tags: ['about'],
-    });
-  },
-
   getContact() {
     return fetchApi<ContactResponse>('/public/contact', {
       revalidate: CACHE_DURATION.LONG,

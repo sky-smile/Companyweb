@@ -76,10 +76,6 @@ export class SiteContentService {
     };
   }
 
-  getAboutContent() {
-    return this.siteContentRepository.getSitePage('about');
-  }
-
   async getContactContent() {
     const [page, settings] = await Promise.all([
       this.siteContentRepository.getSitePage('contact'),
