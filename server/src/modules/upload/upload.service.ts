@@ -270,7 +270,10 @@ export class UploadService {
   }
 
   private normalizeFolder(folder: string): string {
-    const normalized = folder.replace(/[^a-zA-Z0-9/_-]/g, '').replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+    // 移除路径分隔符防止路径遍历攻击，只保留字母数字和连字符
+    const normalized = folder
+      .replace(/[^a-zA-Z0-9_-]/g, '')
+      .substring(0, 50);
 
     return normalized === '' ? 'common' : normalized;
   }
