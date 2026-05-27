@@ -7,7 +7,7 @@ export class LoginDto {
   username!: string;
 
   @IsString()
-  @MinLength(6)
+  @MinLength(10)
   @MaxLength(50)
   password!: string;
 }
