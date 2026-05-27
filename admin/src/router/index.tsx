@@ -1,5 +1,6 @@
 import React from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Result, Button } from 'antd';
 import { AdminLayout } from '../layouts/AdminLayout';
 import { authStore } from '../stores/auth-store';
 import { AdminUsersPage } from '../pages/AdminUsersPage';
@@ -20,11 +21,46 @@ import { SettingsPage } from '../pages/SettingsPage';
 import { SiteContentPage } from '../pages/SiteContentPage';
 import { SiteSettingsPage } from '../pages/SiteSettingsPage';
 
+/** 路由 → 所需权限映射（路径前缀匹配） */
+const ROUTE_PERMISSIONS: Record<string, string> = {
+  '/account/admin-users': 'admin-users:view',
+  '/account/roles': 'roles:view',
+  '/content/news': 'news:view',
+  '/content/announcements': 'announcement:view',
+  '/content/products': 'product:view',
+  '/site/pages': 'site-page:view',
+  '/site/banners': 'banner:view',
+  '/site/settings': 'site-setting:view',
+  '/media/upload': 'upload:image',
+};
+
+/** 获取当前路径所需的权限 */
+function getRequiredPermission(pathname: string): string | undefined {
+  // 精确匹配或前缀匹配（如 /content/news/123/edit 匹配 /content/news）
+  const match = Object.keys(ROUTE_PERMISSIONS)
+    .sort((a, b) => b.length - a.length) // 长路径优先匹配
+    .find((prefix) => pathname === prefix || pathname.startsWith(prefix + '/'));
+  return match ? ROUTE_PERMISSIONS[match] : undefined;
+}
+
 function ProtectedRoute({ children }: { children: React.ReactElement }) {
   const location = useLocation();
 
   if (!authStore.isAuthenticated()) {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  }
+
+  // 路由级权限检查
+  const requiredPermission = getRequiredPermission(location.pathname);
+  if (requiredPermission && !authStore.hasPermission(requiredPermission)) {
+    return (
+      <Result
+        status="403"
+        title="403"
+        subTitle="抱歉，您没有权限访问此页面。"
+        extra={<Button type="primary" onClick={() => window.history.back()}>返回上一页</Button>}
+      />
+    );
   }
 
   return children;
