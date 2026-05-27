@@ -10,10 +10,9 @@ import { getErrorMessage } from '../lib/error-utils';
 
 const { Title, Text, Link } = Typography;
 
-// 记住密码的本地存储键
+// 记住用户名的本地存储键
 const REMEMBER_ME_KEY = 'admin_remember_me';
 const REMEMBERED_USERNAME = 'admin_remembered_username';
-const REMEMBERED_PASSWORD = 'admin_remembered_password';
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -24,13 +23,12 @@ export function LoginPage() {
 
   const sessionExpired = (location.state as { sessionExpired?: boolean } | null)?.sessionExpired;
 
-  // 页面加载时恢复记住的用户名和密码
+  // 页面加载时恢复记住的用户名
   useEffect(() => {
     const shouldRemember = localStorage.getItem(REMEMBER_ME_KEY) === 'true';
     if (shouldRemember) {
       const username = localStorage.getItem(REMEMBERED_USERNAME) || '';
-      const password = localStorage.getItem(REMEMBERED_PASSWORD) || '';
-      form.setFieldsValue({ username, password, remember: true });
+      form.setFieldsValue({ username, remember: true });
     }
   }, [form]);
 
@@ -39,15 +37,13 @@ export function LoginPage() {
     try {
       const { remember, ...loginData } = values;
       
-      // 处理记住密码
+      // 处理记住用户名（不存储密码）
       if (remember) {
         localStorage.setItem(REMEMBER_ME_KEY, 'true');
         localStorage.setItem(REMEMBERED_USERNAME, values.username);
-        localStorage.setItem(REMEMBERED_PASSWORD, values.password);
       } else {
         localStorage.removeItem(REMEMBER_ME_KEY);
         localStorage.removeItem(REMEMBERED_USERNAME);
-        localStorage.removeItem(REMEMBERED_PASSWORD);
       }
 
       const result = await authService.login(loginData);
