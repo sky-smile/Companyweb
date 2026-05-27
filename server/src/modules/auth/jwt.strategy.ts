@@ -24,25 +24,26 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: JwtPayload) {
-    // Query fresh user data from DB — ensures permissions and token version are always up-to-date
-    const admin = await this.authRepository.findById(payload.sub);
+    // 轻量验证：仅检查 tokenVersion 和 status，权限从 JWT payload 读取
+    // 避免每次请求都加载完整的 admin→roles→permissions 关系树
+    const admin = await this.authRepository.findMinimalById(payload.sub);
 
     if (admin === null || admin.status !== 1) {
-      throw new UnauthorizedException('User not found or inactive');
+      throw new UnauthorizedException('用户不存在或已被禁用');
     }
 
-    // Token version mismatch — user has logged out or changed password since this token was issued
+    // Token 版本不匹配 — 用户已登出或修改密码
     if (admin.tokenVersion !== payload.tokenVersion) {
-      throw new UnauthorizedException('Token has been revoked');
+      throw new UnauthorizedException('Token 已被撤销，请重新登录');
     }
 
     return {
-      userId: admin.id,
-      username: admin.username,
-      isSuperAdmin: admin.isSuperAdmin,
-      roles: admin.roles,
-      permissions: admin.permissions,
-      tokenVersion: admin.tokenVersion,
+      userId: payload.sub,
+      username: payload.username,
+      isSuperAdmin: payload.isSuperAdmin,
+      roles: payload.roles,
+      permissions: payload.permissions,
+      tokenVersion: payload.tokenVersion,
     };
   }
 }

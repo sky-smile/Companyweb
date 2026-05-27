@@ -53,6 +53,14 @@ export class AuthRepository {
     return this.toAuthenticatedAdmin(adminUser);
   }
 
+  /** 轻量查询：仅用于 JWT 验证（检查 tokenVersion 和 status），避免加载完整关系树 */
+  async findMinimalById(id: string): Promise<{ status: number; tokenVersion: number } | null> {
+    return this.adminUserRepository.findOne({
+      where: { id },
+      select: ['id', 'status', 'tokenVersion'],
+    });
+  }
+
   async updateProfile(id: string, nickname: string): Promise<AuthenticatedAdmin> {
     await this.adminUserRepository.update(id, { nickname });
     const admin = await this.findById(id);
