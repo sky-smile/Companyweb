@@ -15,8 +15,6 @@ const inter = Inter({
   variable: '--font-inter',
 });
 
-export const dynamic = 'force-dynamic';
-
 export const metadata: Metadata = buildMetadata({
   title: '企业官网',
   description: '企业官网、产品展示、新闻公告与联系方式统一对外展示平台。',
