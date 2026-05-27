@@ -29,6 +29,9 @@ async function bootstrap(): Promise<void> {
   });
   app.use(helmet.default({
     crossOriginResourcePolicy: { policy: 'cross-origin' },
+    strictTransportSecurity: { maxAge: 63072000, includeSubDomains: true },
+    frameguard: { action: 'deny' },
+    contentSecurityPolicy: false, // 由 nginx 统一配置
   }));
   app.use(cookieParser());
   app.use(
