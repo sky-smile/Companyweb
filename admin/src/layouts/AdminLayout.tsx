@@ -6,6 +6,7 @@ import {
   FileTextOutlined,
   FullscreenExitOutlined,
   FullscreenOutlined,
+  GlobalOutlined,
   HomeOutlined,
   LogoutOutlined,
   MenuFoldOutlined,
@@ -287,6 +288,38 @@ export function AdminLayout() {
               flex: 1,
             }}
           />
+
+          {/* 访问官网 */}
+          <div
+            style={{
+              padding: '8px 16px',
+              borderTop: '1px solid var(--color-border)',
+              flexShrink: 0,
+            }}
+          >
+            <a
+              href={import.meta.env.DEV ? 'http://localhost:3001' : '/'}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: collapsed ? 'center' : 'flex-start',
+                gap: 8,
+                padding: '8px 12px',
+                borderRadius: 8,
+                color: 'var(--color-text)',
+                textDecoration: 'none',
+                fontSize: 14,
+                transition: 'background 0.2s',
+              }}
+              onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = 'var(--color-bg-text-hover)'; }}
+              onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = 'transparent'; }}
+            >
+              <GlobalOutlined style={{ fontSize: 16 }} />
+              {!collapsed && <span>访问官网</span>}
+            </a>
+          </div>
 
           {/* 底部版权信息 */}
           {!collapsed && (
