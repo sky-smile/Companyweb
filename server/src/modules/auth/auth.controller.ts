@@ -25,9 +25,13 @@ export class AuthController {
 
   @Throttle({ default: { ttl: 60000, limit: 5 } })
   @Post('login')
-  async login(@Body() dto: LoginDto, @Res({ passthrough: true }) response: Response) {
+  async login(
+    @Body() dto: LoginDto,
+    @Req() request: AuthenticatedRequest,
+    @Res({ passthrough: true }) response: Response,
+  ) {
     const result = await this.authService.login(dto.username, dto.password);
-    this.setAuthCookies(response, result.accessToken, result.refreshToken);
+    this.setAuthCookies(response, result.accessToken, result.refreshToken, request);
     return result;
   }
 
@@ -40,7 +44,7 @@ export class AuthController {
     // Try body refreshToken first, then cookie
     const token = dto.refreshToken || request.cookies?.refresh_token;
     const result = await this.authService.refreshToken(token);
-    this.setAuthCookies(response, result.accessToken, result.refreshToken);
+    this.setAuthCookies(response, result.accessToken, result.refreshToken, request);
     return result;
   }
 
@@ -97,13 +101,26 @@ export class AuthController {
   ) {
     // 改密码后：递增 tokenVersion（踢掉其他设备），为当前设备签发新 token
     const result = await this.authService.changePassword(request.user.userId, dto);
-    this.setAuthCookies(response, result.accessToken, result.refreshToken);
+    this.setAuthCookies(response, result.accessToken, result.refreshToken, request);
     return { success: true, message: '密码修改成功' };
   }
 
-  private setAuthCookies(response: Response, accessToken: string, refreshToken: string) {
-    response.cookie('access_token', accessToken, this.cookieConfig.access);
-    response.cookie('refresh_token', refreshToken, this.cookieConfig.refresh);
+  /** 根据实际请求协议判断是否使用 secure cookie */
+  private isSecureRequest(request: AuthenticatedRequest): boolean {
+    if (request.secure) return true;
+    const proto = request.headers['x-forwarded-proto'];
+    return proto === 'https';
+  }
+
+  private setAuthCookies(
+    response: Response,
+    accessToken: string,
+    refreshToken: string,
+    request: AuthenticatedRequest,
+  ) {
+    const secure = this.isSecureRequest(request);
+    response.cookie('access_token', accessToken, { ...this.cookieConfig.access, secure });
+    response.cookie('refresh_token', refreshToken, { ...this.cookieConfig.refresh, secure });
   }
 
   private clearAuthCookies(response: Response) {
