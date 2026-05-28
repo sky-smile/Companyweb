@@ -12,7 +12,7 @@ export default defineConfig({
       configureServer(server) {
         server.middlewares.use((req, res, next) => {
           const url = req.url?.split('?')[0] ?? '';
-          if (url && !url.startsWith('/admin/') && url !== '/admin' && !url.startsWith('/@') && !url.startsWith('/src/') && !url.startsWith('/api/') && url !== '/api' && url !== '/favicon.ico') {
+          if (url && !url.startsWith('/admin/') && url !== '/admin' && !url.startsWith('/@') && !url.startsWith('/src/') && !url.startsWith('/api/') && url !== '/api' && !url.startsWith('/uploads/') && url !== '/favicon.ico') {
             const target = `/admin${url}`;
             res.writeHead(302, { Location: target });
             res.end();
