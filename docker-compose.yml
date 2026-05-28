@@ -71,6 +71,7 @@ services:
       dockerfile: Dockerfile
       args:
         VITE_API_BASE_URL: /api
+        VITE_FRONTEND_URL: ${ADMIN_FRONTEND_URL:-https://ibochemical.com}
     container_name: companyweb-admin
     restart: unless-stopped
     security_opt:
