@@ -3,7 +3,7 @@ import { getMessageApi } from '../lib/message-holder';
 import { authStore } from '../stores/auth-store';
 import { ApiResponse } from '../types/api';
 
-const apiBaseUrl = import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:3000/api';
+const apiBaseUrl = import.meta.env.VITE_API_BASE_URL ?? '/api';
 
 export const http = axios.create({
   baseURL: apiBaseUrl,
