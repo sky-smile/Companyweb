@@ -16,7 +16,7 @@ import { AddAccountLockoutToAdminUsers1777000000000 } from './migrations/1777000
 
 const config = appConfig();
 
-export const AppDataSource = new DataSource({
+const AppDataSource = new DataSource({
   type: config.database.type as 'mariadb' | 'mysql',
   host: config.database.host,
   port: config.database.port,
@@ -40,5 +40,5 @@ export const AppDataSource = new DataSource({
   logging: config.database.logging,
 });
 
-// 便捷导出供 CLI 使用
+// 仅保留 default export — TypeORM CLI 要求文件只能有一个 DataSource 导出
 export default AppDataSource;
