@@ -134,7 +134,7 @@ export function LoginPage() {
             <Alert
               type="warning"
               showIcon
-              message="登录已过期"
+              title="登录已过期"
               description="您的登录态已失效，请重新登录"
               closable
               style={{ borderRadius: 8 }}
