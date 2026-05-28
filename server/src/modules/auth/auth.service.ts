@@ -31,7 +31,7 @@ export class AuthService {
     private readonly configService: ConfigService,
   ) {}
 
-  async login(username: string, password: string) {
+  async login(username: string, password: string, kickOthers?: boolean) {
     const admin = await this.authRepository.findByUsername(username);
 
     if (admin === null || admin.status !== 1) {
@@ -63,6 +63,15 @@ export class AuthService {
 
     // 登录成功，重置失败计数
     await this.authRepository.resetFailedLoginAttempts(admin.id);
+
+    // 可选：踢掉其他设备
+    if (kickOthers) {
+      await this.adminUserRepository.incrementTokenVersion(admin.id);
+      // 重新加载以获取最新的 tokenVersion
+      const updatedAdmin = await this.authRepository.findByUsername(username);
+      const tokens = await this.generateTokens(updatedAdmin!);
+      return { ...tokens, profile: this.toProfile(updatedAdmin!) };
+    }
 
     const tokens = await this.generateTokens(admin);
 
@@ -106,33 +115,39 @@ export class AuthService {
   }
 
   async logout(userId: string) {
-    await this.adminUserRepository.incrementTokenVersion(userId);
-    return { success: true, message: 'Logged out successfully' };
+    // 仅返回成功，由 controller 清除 cookie，不递增 tokenVersion
+    return { success: true, message: '已退出登录' };
   }
 
-  async changePassword(userId: string, dto: ChangePasswordDto) {
+  async logoutAll(userId: string) {
+    // 递增 tokenVersion，使所有设备的 JWT 失效
+    await this.adminUserRepository.incrementTokenVersion(userId);
+    return { success: true, message: '已登出所有设备' };
+  }
+
+  async changePassword(userId: string, dto: ChangePasswordDto): Promise<TokenPair> {
     if (dto.oldPassword === dto.newPassword) {
-      throw new UnauthorizedException('New password must be different from old password');
+      throw new UnauthorizedException('新密码不能与旧密码相同');
     }
 
     const admin = await this.authRepository.findById(userId);
 
     if (admin === null) {
-      throw new NotFoundException('Admin user not found');
+      throw new NotFoundException('管理员用户不存在');
     }
 
     const passwordMatched = await verifyPassword(dto.oldPassword, admin.passwordHash);
 
     if (!passwordMatched) {
-      throw new UnauthorizedException('Old password is incorrect');
+      throw new UnauthorizedException('旧密码不正确');
     }
 
     await this.adminUserRepository.updateOwnPassword(userId, dto.oldPassword, dto.newPassword);
 
-    return {
-      success: true,
-      message: 'Password updated successfully',
-    };
+    // 递增 tokenVersion 踢掉其他设备，为当前设备签发新 token
+    await this.adminUserRepository.incrementTokenVersion(userId);
+    const updatedAdmin = await this.authRepository.findById(userId);
+    return this.generateTokens(updatedAdmin!);
   }
 
   private async generateTokens(admin: AuthenticatedAdmin): Promise<TokenPair> {

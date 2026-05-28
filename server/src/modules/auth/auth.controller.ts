@@ -26,7 +26,7 @@ export class AuthController {
   @Throttle({ default: { ttl: 60000, limit: 5 } })
   @Post('login')
   async login(@Body() dto: LoginDto, @Res({ passthrough: true }) response: Response) {
-    const result = await this.authService.login(dto.username, dto.password);
+    const result = await this.authService.login(dto.username, dto.password, dto.kickOthers);
     this.setAuthCookies(response, result.accessToken, result.refreshToken);
     return result;
   }
@@ -47,12 +47,23 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   @Post('logout')
   async logout(
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    // 仅清除当前设备的 httpOnly Cookie，不影响其他设备
+    this.clearAuthCookies(response);
+    return { success: true, message: '已退出登录' };
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('logout-all')
+  async logoutAll(
     @Req() request: AuthenticatedRequest,
     @Res({ passthrough: true }) response: Response,
   ) {
-    const result = await this.authService.logout(request.user.userId);
+    // 递增 tokenVersion 使所有设备的 JWT 失效
+    await this.authService.logoutAll(request.user.userId);
     this.clearAuthCookies(response);
-    return result;
+    return { success: true, message: '已登出所有设备' };
   }
 
   @UseGuards(JwtAuthGuard)
@@ -79,11 +90,15 @@ export class AuthController {
 
   @UseGuards(JwtAuthGuard)
   @Post('change-password')
-  changePassword(
+  async changePassword(
     @Req() request: AuthenticatedRequest,
     @Body() dto: ChangePasswordDto,
+    @Res({ passthrough: true }) response: Response,
   ) {
-    return this.authService.changePassword(request.user.userId, dto);
+    // 改密码后：递增 tokenVersion（踢掉其他设备），为当前设备签发新 token
+    const result = await this.authService.changePassword(request.user.userId, dto);
+    this.setAuthCookies(response, result.accessToken, result.refreshToken);
+    return { success: true, message: '密码修改成功' };
   }
 
   private setAuthCookies(response: Response, accessToken: string, refreshToken: string) {

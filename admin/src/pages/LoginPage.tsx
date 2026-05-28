@@ -32,7 +32,7 @@ export function LoginPage() {
     }
   }, [form]);
 
-  async function handleSubmit(values: LoginPayload & { remember?: boolean }) {
+  async function handleSubmit(values: LoginPayload & { remember?: boolean; kickOthers?: boolean }) {
     setLoading(true);
     try {
       const { remember, ...loginData } = values;
@@ -182,9 +182,14 @@ export function LoginPage() {
 
             <Form.Item style={{ marginBottom: 24 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Form.Item name="remember" valuePropName="checked" noStyle>
-                  <Checkbox>记住我</Checkbox>
-                </Form.Item>
+                <Space>
+                  <Form.Item name="remember" valuePropName="checked" noStyle>
+                    <Checkbox>记住我</Checkbox>
+                  </Form.Item>
+                  <Form.Item name="kickOthers" valuePropName="checked" noStyle>
+                    <Checkbox>登出其他设备</Checkbox>
+                  </Form.Item>
+                </Space>
                 <Link 
                   onClick={() => message.info('请联系系统管理员重置密码')}
                   style={{ fontSize: 14 }}

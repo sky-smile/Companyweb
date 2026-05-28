@@ -29,13 +29,11 @@ export function SettingsPage() {
     setLoading(true);
     try {
       await adminUserService.changePassword(values.oldPassword, values.newPassword);
-      message.success('密码已修改，请重新登录');
-      // 调用后端 logout 清除 httpOnly Cookie，再清理前端状态
-      await authService.logout().catch(() => undefined);
-      authStore.clearSession();
-      setTimeout(() => {
-        navigate('/login', { replace: true, state: { sessionExpired: true } });
-      }, 1500);
+      message.success('密码修改成功，其他设备已自动登出');
+      // 后端已返回新 token（httpOnly Cookie），无需跳转登录
+      // 刷新当前页面状态
+      const profile = await authService.getProfile();
+      authStore.setProfile(profile);
     } catch (error) {
       message.error(getErrorMessage(error, '修改密码失败，请重试'));
     } finally {

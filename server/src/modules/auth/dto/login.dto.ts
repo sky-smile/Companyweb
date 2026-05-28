@@ -1,4 +1,4 @@
-import { IsString, MaxLength, MinLength } from 'class-validator';
+import { IsBoolean, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 
 export class LoginDto {
   @IsString()
@@ -10,4 +10,9 @@ export class LoginDto {
   @MinLength(1)
   @MaxLength(50)
   password!: string;
+
+  @IsOptional()
+  @IsBoolean()
+  /** 是否同时登出其他设备 */
+  kickOthers?: boolean;
 }
