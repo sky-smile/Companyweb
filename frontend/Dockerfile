@@ -45,6 +45,7 @@ RUN addgroup --system --gid 1001 nextjs && \
 # 复制构建产物（standalone 模式已包含所有内容）
 COPY --from=builder --chown=nextjs:nextjs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nextjs /app/.next/static ./.next/static
+COPY --from=builder --chown=nextjs:nextjs /app/public ./public
 
 USER nextjs
 
