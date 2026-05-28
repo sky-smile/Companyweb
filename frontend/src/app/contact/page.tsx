@@ -6,17 +6,25 @@ import { publicService } from '@/services/public-service';
 export const revalidate = 86400;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const contact = await publicService.getContact();
-
-  return buildMetadata({
-    title: contact.page.seoTitle || contact.page.title || '联系我们',
-    description: pickDescription(contact.page.seoDescription, contact.page.content),
-    path: '/contact',
-  });
+  try {
+    const contact = await publicService.getContact();
+    return buildMetadata({
+      title: contact.page.seoTitle || contact.page.title || '联系我们',
+      description: pickDescription(contact.page.seoDescription, contact.page.content),
+      path: '/contact',
+    });
+  } catch {
+    return buildMetadata({ title: '联系我们', path: '/contact' });
+  }
 }
 
 export default async function ContactPage() {
-  const contact = await publicService.getContact();
+  let contact;
+  try {
+    contact = await publicService.getContact();
+  } catch {
+    return <div style={{ padding: '4rem 2rem', textAlign: 'center' }}><h1>页面加载失败，请稍后重试</h1></div>;
+  }
 
   const getSettingValue = (key: string) =>
     contact.settings.find(s => s.settingKey === key)?.settingValue || '';

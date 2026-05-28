@@ -9,22 +9,37 @@ import { publicService } from '@/services/public-service';
 export const revalidate = 86400;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const home = await publicService.getHome();
-
-  return buildMetadata({
-    title: home.page.seoTitle || home.page.title || '首页',
-    description: pickDescription(home.page.seoDescription, home.page.content),
-    path: '/',
-  });
+  try {
+    const home = await publicService.getHome();
+    return buildMetadata({
+      title: home.page.seoTitle || home.page.title || '首页',
+      description: pickDescription(home.page.seoDescription, home.page.content),
+      path: '/',
+    });
+  } catch {
+    return buildMetadata({ title: '首页', path: '/' });
+  }
 }
 
 export default async function HomePage() {
-  const [home, news, announcements, products] = await Promise.all([
-    publicService.getHome(),
-    publicService.getNewsList(),
-    publicService.getAnnouncements(),
-    publicService.getProducts(),
-  ]);
+  let home, news, announcements, products;
+  try {
+    [home, news, announcements, products] = await Promise.all([
+      publicService.getHome(),
+      publicService.getNewsList(),
+      publicService.getAnnouncements(),
+      publicService.getProducts(),
+    ]);
+  } catch {
+    // 构建预渲染或 API 不可用时返回降级页面
+    return (
+      <div style={{ padding: '6rem 2rem', textAlign: 'center', minHeight: '60vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+        <h1 style={{ fontSize: '2rem', fontWeight: 700, marginBottom: 16 }}>白银市伊博化工科技有限公司</h1>
+        <p style={{ fontSize: 18, color: 'rgba(15,23,42,0.6)', marginBottom: 32 }}>页面加载中，请稍后刷新...</p>
+        <a href="/company" style={{ color: 'var(--brand, #2563eb)', fontWeight: 600 }}>了解更多关于我们 →</a>
+      </div>
+    );
+  }
 
   return (
     <>

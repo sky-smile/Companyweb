@@ -11,7 +11,7 @@ WORKDIR /app
 RUN corepack enable && corepack prepare pnpm@latest --activate
 
 # 安装依赖
-COPY package.json pnpm-lock.yaml ./
+COPY package.json ./
 RUN pnpm install
 
 # 复制源码
