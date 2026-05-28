@@ -298,7 +298,7 @@ export function AdminLayout() {
             }}
           >
             <a
-              href={import.meta.env.DEV ? 'http://localhost:3001' : '/'}
+              href={import.meta.env.VITE_FRONTEND_URL || (import.meta.env.DEV ? 'http://localhost:3001' : '/')}
               target="_blank"
               rel="noopener noreferrer"
               style={{
