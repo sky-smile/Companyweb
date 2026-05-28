@@ -29,12 +29,12 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     const admin = await this.authRepository.findMinimalById(payload.sub);
 
     if (admin === null || admin.status !== 1) {
-      throw new UnauthorizedException('用户不存在或已被禁用');
+      throw new UnauthorizedException('登录已过期，请重新登录');
     }
 
     // Token 版本不匹配 — 用户已登出或修改密码
     if (admin.tokenVersion !== payload.tokenVersion) {
-      throw new UnauthorizedException('Token 已被撤销，请重新登录');
+      throw new UnauthorizedException('登录已过期，请重新登录');
     }
 
     return {

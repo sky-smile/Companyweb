@@ -17,17 +17,16 @@ http.interceptors.response.use(
     // 支持请求级抑制错误提示
     const silent = (error.config as Record<string, unknown> | undefined)?.['silent'] === true;
 
-    if (!silent) {
-      const messageText = error.response?.data?.message ?? error.message ?? 'Request failed';
+    // 401 由 session-expired 流程统一处理，不弹错误提示
+    if (error.response?.status === 401) {
+      authStore.clearSession();
+      window.dispatchEvent(new CustomEvent('auth:session-expired'));
+    } else if (!silent) {
+      const messageText = error.response?.data?.message ?? error.message ?? '请求失败';
       const msgApi = getMessageApi();
       if (msgApi) {
         msgApi.error(messageText);
       }
-    }
-
-    if (error.response?.status === 401) {
-      authStore.clearSession();
-      window.dispatchEvent(new CustomEvent('auth:session-expired'));
     }
 
     return Promise.reject(error);
