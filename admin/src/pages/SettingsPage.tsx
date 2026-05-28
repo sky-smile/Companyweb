@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authStore } from '../stores/auth-store';
 import { adminUserService } from '../services/admin-user-service';
+import { authService } from '../services/auth-service';
 import { useMessage } from '../hooks/useMessage';
 import { getErrorMessage } from '../lib/error-utils';
 
@@ -29,6 +30,8 @@ export function SettingsPage() {
     try {
       await adminUserService.changePassword(values.oldPassword, values.newPassword);
       message.success('密码已修改，请重新登录');
+      // 调用后端 logout 清除 httpOnly Cookie，再清理前端状态
+      await authService.logout().catch(() => undefined);
       authStore.clearSession();
       setTimeout(() => {
         navigate('/login', { replace: true, state: { sessionExpired: true } });

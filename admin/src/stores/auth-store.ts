@@ -1,8 +1,6 @@
 import { AuthProfile } from '../types/auth';
 
 const PROFILE_KEY = 'company-web-admin-profile';
-const LEGACY_TOKEN_KEY = 'company-web-admin-token';
-const LEGACY_REFRESH_TOKEN_KEY = 'company-web-admin-refresh-token';
 
 export const authStore = {
   getProfile(): AuthProfile | null {
@@ -21,8 +19,6 @@ export const authStore = {
 
   clearSession() {
     localStorage.removeItem(PROFILE_KEY);
-    localStorage.removeItem(LEGACY_TOKEN_KEY);
-    localStorage.removeItem(LEGACY_REFRESH_TOKEN_KEY);
   },
 
   setProfile(profile: AuthProfile) {

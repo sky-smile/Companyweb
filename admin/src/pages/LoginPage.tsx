@@ -47,9 +47,7 @@ export function LoginPage() {
       }
 
       const result = await authService.login(loginData);
-      // 保存 token 到 localStorage
-      localStorage.setItem('accessToken', result.accessToken);
-      localStorage.setItem('refreshToken', result.refreshToken);
+      // token 由后端通过 httpOnly Cookie 自动设置，前端不再手动存储
       authStore.setProfile(result.profile);
       message.success(`欢迎回来，${result.profile.nickname || result.profile.username}`);
       navigate('/');
