@@ -1,8 +1,6 @@
 export interface LoginPayload {
   username: string;
   password: string;
-  /** 是否同时登出其他设备 */
-  kickOthers?: boolean;
 }
 
 export interface AuthProfile {

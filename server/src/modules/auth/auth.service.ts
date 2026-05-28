@@ -31,7 +31,7 @@ export class AuthService {
     private readonly configService: ConfigService,
   ) {}
 
-  async login(username: string, password: string, kickOthers?: boolean) {
+  async login(username: string, password: string) {
     const admin = await this.authRepository.findByUsername(username);
 
     if (admin === null || admin.status !== 1) {
@@ -64,20 +64,14 @@ export class AuthService {
     // 登录成功，重置失败计数
     await this.authRepository.resetFailedLoginAttempts(admin.id);
 
-    // 可选：踢掉其他设备
-    if (kickOthers) {
-      await this.adminUserRepository.incrementTokenVersion(admin.id);
-      // 重新加载以获取最新的 tokenVersion
-      const updatedAdmin = await this.authRepository.findByUsername(username);
-      const tokens = await this.generateTokens(updatedAdmin!);
-      return { ...tokens, profile: this.toProfile(updatedAdmin!) };
-    }
-
-    const tokens = await this.generateTokens(admin);
+    // 单设备策略：递增 tokenVersion 使其他设备的 JWT 失效
+    await this.adminUserRepository.incrementTokenVersion(admin.id);
+    const updatedAdmin = await this.authRepository.findByUsername(username);
+    const tokens = await this.generateTokens(updatedAdmin!);
 
     return {
       ...tokens,
-      profile: this.toProfile(admin),
+      profile: this.toProfile(updatedAdmin!),
     };
   }
 

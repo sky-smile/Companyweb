@@ -26,7 +26,7 @@ export class AuthController {
   @Throttle({ default: { ttl: 60000, limit: 5 } })
   @Post('login')
   async login(@Body() dto: LoginDto, @Res({ passthrough: true }) response: Response) {
-    const result = await this.authService.login(dto.username, dto.password, dto.kickOthers);
+    const result = await this.authService.login(dto.username, dto.password);
     this.setAuthCookies(response, result.accessToken, result.refreshToken);
     return result;
   }
