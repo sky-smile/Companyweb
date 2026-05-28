@@ -127,3 +127,33 @@
 | 第二周 | M-12 | helmet 安全头完善 | ✅ | 2026-05-28 |
 | 第二周 | L-4 | 环境变量强制验证 | ✅ | 2026-05-28 |
 | 第二周 | H-6 | 添加 robots.txt | ✅ | 2026-05-28 |
+
+---
+
+## 🚀 生产部署状态
+
+**部署日期**: 2026-05-28  
+**部署环境**: FlyNAS (192.168.2.4)  
+**域名**: ibochemical.com  
+
+### 服务状态
+| 服务 | 状态 | 端口 |
+|------|------|------|
+| MariaDB | ✅ Healthy | 3306 |
+| Server (NestJS) | ✅ Healthy | 4000 |
+| Admin (React) | ✅ Running | 8089 |
+| Frontend (Next.js) | ✅ Running | 3001 |
+| Nginx | ✅ Running | 80, 443 |
+
+### SSL 证书
+- **颁发机构**: Let's Encrypt (ECC)
+- **有效期至**: 2026-08-26
+- **自动续期**: acme.sh cron (每日 02:34)
+- **DNS 验证**: Alibaba Cloud DNS API
+
+### 部署期间修复的问题
+1. **前端 SSR 构建失败**: 为首页和联系页面添加 try-catch
+2. **Server 缺少 express**: 添加为直接依赖
+3. **Server 缺少 multer**: 添加为直接依赖
+4. **pnpm 严格模式**: 移除 server lockfile，让 Docker 自动解析依赖
+5. **Dockerfile lockfile**: 移除 server Dockerfile 中的 lockfile 复制
