@@ -9,13 +9,16 @@ WORKDIR /app
 
 ENV NEXT_TELEMETRY_DISABLED=1
 
+# 安装 pnpm
+RUN corepack enable && corepack prepare pnpm@latest --activate
+
 # 接收构建参数
 ARG NEXT_PUBLIC_API_BASE_URL
 ARG NEXT_PUBLIC_SITE_URL
 
 # 安装依赖
-COPY package.json package-lock.json* ./
-RUN npm install
+COPY package.json pnpm-lock.yaml ./
+RUN pnpm install
 
 # 复制源码
 COPY . .
@@ -25,7 +28,7 @@ ENV NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL:-/api}
 ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-http://localhost}
 
 # 构建
-RUN npm run build
+RUN pnpm run build
 
 # ── 生产阶段 ──────────────────────────────────
 FROM node:20-alpine AS runner

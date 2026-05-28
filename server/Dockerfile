@@ -7,15 +7,18 @@ FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-# 安装依赖（使用 npm 避免 pnpm 符号链接问题）
-COPY package.json package-lock.json* ./
-RUN npm install
+# 安装 pnpm
+RUN corepack enable && corepack prepare pnpm@latest --activate
+
+# 安装依赖
+COPY package.json pnpm-lock.yaml ./
+RUN pnpm install
 
 # 复制源码
 COPY . .
 
 # 构建
-RUN npm run build
+RUN pnpm run build
 
 # ── 生产阶段 ──────────────────────────────────
 FROM node:20-alpine AS runner
