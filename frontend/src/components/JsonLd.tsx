@@ -1,17 +1,12 @@
-'use client';
+import type { JSX } from 'react';
 
-import { useEffect, useRef } from 'react';
-
-function JsonLdScript({ data }: { data: Record<string, unknown> }) {
-  const ref = useRef<HTMLScriptElement>(null);
-
-  useEffect(() => {
-    if (ref.current) {
-      ref.current.textContent = JSON.stringify(data);
-    }
-  }, [data]);
-
-  return <script ref={ref} type="application/ld+json" />;
+function JsonLdScript({ data }: { data: Record<string, unknown> }): JSX.Element {
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+    />
+  );
 }
 
 interface OrganizationJsonLdProps {
