@@ -84,7 +84,11 @@ services:
       server:
         condition: service_healthy
     healthcheck:
-      disable: true
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
     deploy:
       resources:
         limits:
@@ -112,7 +116,11 @@ services:
       server:
         condition: service_healthy
     healthcheck:
-      disable: true
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
     deploy:
       resources:
         limits:
@@ -137,9 +145,12 @@ services:
     networks:
       - companyweb
     depends_on:
-      - server
-      - admin
-      - frontend
+      server:
+        condition: service_healthy
+      admin:
+        condition: service_healthy
+      frontend:
+        condition: service_healthy
     healthcheck:
       disable: true
     deploy:
