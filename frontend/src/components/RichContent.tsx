@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 interface RichContentProps {
   content: string;
@@ -43,28 +43,36 @@ function wrapTables(html: string): string {
 
 export function RichContent({ content, className, fallback = '内容待补充。', style }: RichContentProps) {
   const [sanitized, setSanitized] = useState<string | null>(null);
+  const prevContentRef = useRef<string>(content);
   const isHtml = /<[a-z][\s\S]*>/i.test(content);
 
   useEffect(() => {
     if (!content || !isHtml) {
       setSanitized(null);
+      prevContentRef.current = content;
+      return;
+    }
+
+    // 内容未变化时不做处理，避免闪烁
+    if (content === prevContentRef.current && sanitized !== null) {
       return;
     }
 
     let active = true;
-    setSanitized(null);
+    // 仅在内容真正变化时才清空，保留旧内容直到新内容就绪
 
     import('dompurify').then((mod) => {
       if (!active) return;
       const DOMPurify = mod.default;
       const clean = DOMPurify.sanitize(content, DOM_PURIFY_CONFIG) as string;
       setSanitized(wrapTables(ensureImgAlt(clean)));
+      prevContentRef.current = content;
     });
 
     return () => {
       active = false;
     };
-  }, [content, isHtml]);
+  }, [content, isHtml, sanitized]);
 
   if (!content || content.trim().length === 0) {
     return (
