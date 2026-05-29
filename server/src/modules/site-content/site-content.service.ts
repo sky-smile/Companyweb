@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { AuthenticatedAdminUser } from '@/common/types/authenticated-request.type';
-import { sanitizeHtmlContent } from '@/common/utils/html-sanitizer';
+import { sanitizeDtoContent } from '@/common/utils/html-sanitizer';
 import { CreateBannerDto } from './dto/create-banner.dto';
 import { UpdateBannerDto } from './dto/update-banner.dto';
 import { UpdateSitePageDto } from './dto/update-site-page.dto';
@@ -21,10 +21,7 @@ export class SiteContentService {
 
   async updateSitePage(pageKey: string, dto: UpdateSitePageDto, currentUser: AuthenticatedAdminUser) {
     // 清理 HTML 内容，去除危险标签和不必要的行内样式
-    const sanitizedDto = {
-      ...dto,
-      content: dto.content ? sanitizeHtmlContent(dto.content) : dto.content,
-    };
+    const sanitizedDto = sanitizeDtoContent(dto);
     const result = await this.siteContentRepository.updateSitePage(pageKey, sanitizedDto, currentUser.userId);
     this.cacheRevalidation.revalidate([pageKey]).catch(() => {});
     return result;

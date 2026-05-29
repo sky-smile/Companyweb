@@ -77,3 +77,24 @@ export function stripHtmlTags(html: string): string {
     .replace(/\s+/g, ' ')
     .trim();
 }
+
+/**
+ * 清理 DTO 中的 HTML 内容字段
+ * @param dto 原始 DTO 对象
+ * @param fields 需要清理的字段名列表，默认 ['content']
+ * @returns 清理后的新 DTO 对象
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function sanitizeDtoContent<T extends Record<string, any>>(
+  dto: T,
+  fields: string[] = ['content'],
+): T {
+  const sanitized: Record<string, any> = { ...dto };
+  for (const field of fields) {
+    const value = sanitized[field];
+    if (typeof value === 'string' && value) {
+      sanitized[field] = sanitizeHtmlContent(value);
+    }
+  }
+  return sanitized as T;
+}

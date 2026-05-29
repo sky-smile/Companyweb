@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { AuthenticatedAdminUser } from '@/common/types/authenticated-request.type';
-import { sanitizeHtmlContent } from '@/common/utils/html-sanitizer';
+import { sanitizeDtoContent } from '@/common/utils/html-sanitizer';
 import { formatPaginatedResult } from '@/common/utils/paginate';
 import { ListQueryDto } from '@/common/dto/list-query.dto';
 import { CreateAnnouncementDto } from './dto/create-announcement.dto';
@@ -26,14 +26,14 @@ export class AnnouncementService {
   }
 
   async create(dto: CreateAnnouncementDto, currentUser: AuthenticatedAdminUser) {
-    const sanitizedDto = { ...dto, content: dto.content ? sanitizeHtmlContent(dto.content) : dto.content };
+    const sanitizedDto = sanitizeDtoContent(dto);
     const result = await this.announcementRepository.create(sanitizedDto, currentUser.userId);
     this.cacheRevalidation.revalidate(['announcements-list']).catch(() => {});
     return result;
   }
 
   async update(id: string, dto: UpdateAnnouncementDto, currentUser: AuthenticatedAdminUser) {
-    const sanitizedDto = { ...dto, content: dto.content ? sanitizeHtmlContent(dto.content) : dto.content };
+    const sanitizedDto = sanitizeDtoContent(dto);
     const result = await this.announcementRepository.update(id, sanitizedDto, currentUser.userId);
     this.cacheRevalidation.revalidate(['announcements-list', `announcement-${id}`]).catch(() => {});
     return result;
