@@ -20,5 +20,5 @@ export const envValidationSchema = Joi.object({
   UPLOAD_DIR: Joi.string().default('uploads'),
   UPLOAD_BASE_URL: Joi.string().pattern(/^(\/|https?:\/\/)/).required(),
   FRONTEND_URL: Joi.string().uri().default(''),
-  REVALIDATION_SECRET: Joi.string().min(16).default('change_revalidation_secret'),
+  REVALIDATION_SECRET: Joi.string().min(16).required(),
 });
