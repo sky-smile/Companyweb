@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { AuthenticatedAdminUser } from '@/common/types/authenticated-request.type';
 import { sanitizeDtoContent } from '@/common/utils/html-sanitizer';
+import { CACHE_TAGS } from '@/common/constants/cache-tags';
 import { CreateBannerDto } from './dto/create-banner.dto';
 import { UpdateBannerDto } from './dto/update-banner.dto';
 import { UpdateSitePageDto } from './dto/update-site-page.dto';
@@ -33,7 +34,7 @@ export class SiteContentService {
 
   async updateSiteSettings(dto: UpdateSiteSettingsDto, currentUser: AuthenticatedAdminUser) {
     const result = await this.siteContentRepository.updateSiteSettings(dto, currentUser.userId);
-    this.cacheRevalidation.revalidate(['home', 'contact']).catch(() => {});
+    this.cacheRevalidation.revalidate([CACHE_TAGS.HOME, CACHE_TAGS.CONTACT]).catch(() => {});
     return result;
   }
 
@@ -43,19 +44,19 @@ export class SiteContentService {
 
   async createBanner(dto: CreateBannerDto) {
     const result = await this.siteContentRepository.createBanner(dto);
-    this.cacheRevalidation.revalidate(['home']).catch(() => {});
+    this.cacheRevalidation.revalidate([CACHE_TAGS.HOME]).catch(() => {});
     return result;
   }
 
   async updateBanner(id: string, dto: UpdateBannerDto) {
     const result = await this.siteContentRepository.updateBanner(id, dto);
-    this.cacheRevalidation.revalidate(['home']).catch(() => {});
+    this.cacheRevalidation.revalidate([CACHE_TAGS.HOME]).catch(() => {});
     return result;
   }
 
   async deleteBanner(id: string) {
     const result = await this.siteContentRepository.deleteBanner(id);
-    this.cacheRevalidation.revalidate(['home']).catch(() => {});
+    this.cacheRevalidation.revalidate([CACHE_TAGS.HOME]).catch(() => {});
     return result;
   }
 

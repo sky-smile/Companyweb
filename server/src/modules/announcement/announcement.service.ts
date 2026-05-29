@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { AuthenticatedAdminUser } from '@/common/types/authenticated-request.type';
 import { sanitizeDtoContent } from '@/common/utils/html-sanitizer';
 import { formatPaginatedResult } from '@/common/utils/paginate';
+import { CACHE_TAGS } from '@/common/constants/cache-tags';
 import { ListQueryDto } from '@/common/dto/list-query.dto';
 import { CreateAnnouncementDto } from './dto/create-announcement.dto';
 import { UpdateAnnouncementDto } from './dto/update-announcement.dto';
@@ -28,20 +29,20 @@ export class AnnouncementService {
   async create(dto: CreateAnnouncementDto, currentUser: AuthenticatedAdminUser) {
     const sanitizedDto = sanitizeDtoContent(dto);
     const result = await this.announcementRepository.create(sanitizedDto, currentUser.userId);
-    this.cacheRevalidation.revalidate(['announcements-list']).catch(() => {});
+    this.cacheRevalidation.revalidate([CACHE_TAGS.ANNOUNCEMENTS_LIST]).catch(() => {});
     return result;
   }
 
   async update(id: string, dto: UpdateAnnouncementDto, currentUser: AuthenticatedAdminUser) {
     const sanitizedDto = sanitizeDtoContent(dto);
     const result = await this.announcementRepository.update(id, sanitizedDto, currentUser.userId);
-    this.cacheRevalidation.revalidate(['announcements-list', `announcement-${id}`]).catch(() => {});
+    this.cacheRevalidation.revalidate([CACHE_TAGS.ANNOUNCEMENTS_LIST, CACHE_TAGS.announcementDetail(id)]).catch(() => {});
     return result;
   }
 
   async delete(id: string) {
     const result = await this.announcementRepository.delete(id);
-    this.cacheRevalidation.revalidate(['announcements-list', `announcement-${id}`]).catch(() => {});
+    this.cacheRevalidation.revalidate([CACHE_TAGS.ANNOUNCEMENTS_LIST, CACHE_TAGS.announcementDetail(id)]).catch(() => {});
     return result;
   }
 

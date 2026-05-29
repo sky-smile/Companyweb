@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { AuthenticatedAdminUser } from '@/common/types/authenticated-request.type';
 import { sanitizeDtoContent } from '@/common/utils/html-sanitizer';
 import { formatPaginatedResult } from '@/common/utils/paginate';
+import { CACHE_TAGS } from '@/common/constants/cache-tags';
 import { CreateNewsCategoryDto } from './dto/create-news-category.dto';
 import { CreateNewsDto } from './dto/create-news.dto';
 import { ListQueryDto } from '@/common/dto/list-query.dto';
@@ -46,20 +47,20 @@ export class NewsService {
   async createNews(dto: CreateNewsDto, currentUser: AuthenticatedAdminUser) {
     const sanitizedDto = sanitizeDtoContent(dto);
     const result = await this.newsRepository.createNews(sanitizedDto, currentUser.userId);
-    this.cacheRevalidation.revalidate(['news-list']).catch(() => {});
+    this.cacheRevalidation.revalidate([CACHE_TAGS.NEWS_LIST]).catch(() => {});
     return result;
   }
 
   async updateNews(id: string, dto: UpdateNewsDto, currentUser: AuthenticatedAdminUser) {
     const sanitizedDto = sanitizeDtoContent(dto);
     const result = await this.newsRepository.updateNews(id, sanitizedDto, currentUser.userId);
-    this.cacheRevalidation.revalidate(['news-list', `news-${id}`]).catch(() => {});
+    this.cacheRevalidation.revalidate([CACHE_TAGS.NEWS_LIST, CACHE_TAGS.newsDetail(id)]).catch(() => {});
     return result;
   }
 
   async deleteNews(id: string) {
     const result = await this.newsRepository.deleteNews(id);
-    this.cacheRevalidation.revalidate(['news-list', `news-${id}`]).catch(() => {});
+    this.cacheRevalidation.revalidate([CACHE_TAGS.NEWS_LIST, CACHE_TAGS.newsDetail(id)]).catch(() => {});
     return result;
   }
 
