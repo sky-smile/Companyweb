@@ -2,6 +2,9 @@ import type { Metadata } from 'next';
 import { buildMetadata } from '@/lib/seo';
 import { AnnouncementListClient } from './AnnouncementListClient';
 
+// 列表页 ISR：5 分钟重验证
+export const revalidate = 300;
+
 export const metadata: Metadata = buildMetadata({
   title: '公告中心',
   description: '查看企业公告、官方通知与置顶信息。',

@@ -9,6 +9,9 @@ import { RichContent } from '@/components/RichContent';
 import { NewsArticleJsonLd, BreadcrumbListJsonLd } from '@/components/JsonLd';
 import styles from '@/app/list.module.css';
 
+// 详情页 ISR：1 小时重验证
+export const revalidate = 3600;
+
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   try {
