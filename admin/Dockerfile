@@ -22,8 +22,8 @@ COPY . .
 ENV VITE_API_BASE_URL=${VITE_API_BASE_URL:-/api}
 ENV VITE_FRONTEND_URL=${VITE_FRONTEND_URL:-}
 
-# 构建（跳过类型检查，直接 vite build）
-RUN npx vite build
+# 类型检查 + 构建
+RUN pnpm exec tsc --noEmit && npx vite build
 
 # ── 生产阶段 ──────────────────────────────────
 FROM nginx:alpine AS runner
