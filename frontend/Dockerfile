@@ -15,6 +15,7 @@ RUN corepack enable && corepack prepare pnpm@latest --activate
 # 接收构建参数
 ARG NEXT_PUBLIC_API_BASE_URL
 ARG NEXT_PUBLIC_SITE_URL
+ARG NEXT_PUBLIC_SITE_NAME
 
 # 安装依赖
 COPY package.json pnpm-lock.yaml ./
@@ -26,6 +27,7 @@ COPY . .
 # 设置环境变量（供 Next.js 构建时使用）
 ENV NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL:-/api}
 ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-http://localhost}
+ENV NEXT_PUBLIC_SITE_NAME=${NEXT_PUBLIC_SITE_NAME:-IBO Chemical}
 
 # 构建
 RUN pnpm run build
