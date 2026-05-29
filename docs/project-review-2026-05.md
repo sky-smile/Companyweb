@@ -157,3 +157,206 @@
 3. **Server 缺少 multer**: 添加为直接依赖
 4. **pnpm 严格模式**: 移除 server lockfile，让 Docker 自动解析依赖
 5. **Dockerfile lockfile**: 移除 server Dockerfile 中的 lockfile 复制
+
+---
+
+## 🔍 补充审查（2026-05-29）
+
+> 审查范围：深入审查已修复项的落实情况 + 遗漏问题 + 代码质量 + 性能优化
+
+### ✅ 已修复项验证
+
+经逐一核实，首轮审查中标记为 ✅ 的 **14 项修复全部落实**：
+
+| 编号 | 描述 | 验证结果 |
+|------|------|---------|
+| C-1 | 删除 force-dynamic | ✅ layout.tsx 中已无此声明 |
+| C-2 | 密码不再存 localStorage | ✅ 仅存储用户名 |
+| C-3 | 路径遍历修复 | ✅ `normalizeFolder()` 移除所有特殊字符 |
+| C-4 | JWT 刷新令牌 MinLength=100 | ✅ 已更新 |
+| H-1 | Token 改 httpOnly Cookie | ✅ 后端 Set-Cookie + 前端不再手动存储 |
+| H-2 | 路由级权限守卫 | ✅ `ROUTE_PERMISSIONS` 映射 + 403 页面 |
+| H-3 | 账户锁定机制 | ✅ 迁移 + Repository + Service 全链路实现 |
+| H-5 | JWT 策略轻量验证 | ✅ `findMinimalById()` + tokenVersion 检查 |
+| H-6 | robots.txt | ✅ 已创建 |
+| M-1 | 全局 Error Boundary | ✅ `ErrorBoundary` 组件 + App 包裹 |
+| M-2 | CORS 配置优化 | ✅ 环境变量驱动 + URL 验证过滤 |
+| M-4 | 密码策略统一 | ✅ 统一使用 `@IsStrongPassword()` |
+| M-12 | Helmet 安全头 | ✅ HSTS + frameguard + XSS |
+| L-4 | 环境变量验证 | ✅ Joi schema 强制校验 |
+
+---
+
+### 🟠 新发现问题（High）
+
+#### NH-1. REVALIDATION_SECRET 使用不安全的默认值
+- **文件**: `server/src/config/env.validation.ts:28`
+- **问题**: `REVALIDATION_SECRET` 有默认值 `'change_revalidation_secret'`，生产环境如忘记配置，任何人都能触发前端缓存刷新
+- **影响**: 缓存投毒、DoS 攻击
+- **修复**: 移除默认值，改为 `.required()`
+
+#### NH-2. Admin 构建跳过 TypeScript 类型检查
+- **文件**: `admin/Dockerfile:22`
+- **问题**: `RUN npx vite build` 跳过了 `tsc --noEmit`，编译错误可能隐藏
+- **影响**: 类型错误的代码可能上线
+- **修复**: 在 vite build 前添加 `RUN npx tsc --noEmit`
+
+#### NH-3. Frontend 和 Admin 容器健康检查被禁用
+- **文件**: `docker-compose.yml:82,108`
+- **问题**: `healthcheck: disable: true` 导致 Nginx 依赖链不完整，服务未就绪时可能返回 502
+- **影响**: 部署后短暂不可用
+- **修复**: 启用健康检查（Admin: wget spider, Frontend: wget spider）
+
+#### NH-4. 8089 端口管理后台无 HTTPS
+- **文件**: `docker/nginx/docker-compose.conf:149`
+- **问题**: 管理员登录凭证通过 HTTP 明文传输
+- **影响**: 中间人攻击可截获管理员密码
+- **修复**: 为 8089 端口配置自签名证书，或通过 Nginx 访问控制限制来源 IP
+
+---
+
+### 🟡 新发现问题（Medium）
+
+#### NM-1. 前端列表/详情页缺少 ISR revalidate 配置
+- **文件**: `frontend/src/app/news/page.tsx`、`/news/[id]/page.tsx`、`/announcements/*`、`/products/*`
+- **问题**: 6 个页面未设置 `export const revalidate`，默认行为为 `force-static`（Next.js 16），但没有缓存刷新策略
+- **影响**: 内容更新后用户看到过期内容
+- **修复**: 列表页 `revalidate = 300`（5 分钟），详情页 `revalidate = 3600`（1 小时）
+
+#### NM-2. `siteName` 硬编码为空字符串
+- **文件**: `frontend/src/lib/seo.ts:3`
+- **问题**: `export const siteName = ''` 导致所有页面 title 缺少站点名称后缀
+- **影响**: SEO 标题不完整，搜索结果显示不佳
+- **修复**: 从站点设置 API 动态获取，或至少设置默认值如 `'IBO Chemical'`
+
+#### NM-3. CacheRevalidationService 混用 process.env 和 ConfigService
+- **文件**: `server/src/modules/cache-revalidation/cache-revalidation.service.ts:13-14`
+- **问题**: 同时读取 `process.env.FRONTEND_URL` 和 `ConfigService`，优先级混乱
+- **影响**: 配置不一致时行为不可预测
+- **修复**: 统一使用 `ConfigService`
+
+#### NM-4. `fixFilenameEncoding()` 函数重复定义
+- **文件**: `server/src/fix-filenames.ts` 与 `server/src/modules/upload/upload.service.ts`
+- **问题**: 完全相同的函数复制了两份
+- **影响**: 维护成本，修改一处忘改另一处
+- **修复**: 抽取到 `server/src/common/utils/fix-filename-encoding.ts`
+
+#### NM-5. HTML 内容清理逻辑四处重复
+- **文件**: `news.service.ts`、`product.service.ts`、`announcement.service.ts`、`site-content.service.ts`
+- **问题**: 每个 service 都有相同的 `sanitizeHtmlContent` 调用模式
+- **修复**: 创建 DTO transformer 或 NestJS 自定义 Pipe
+
+#### NM-6. Nginx 缺少 API 限流配置
+- **文件**: `docker/nginx/docker-compose.conf`
+- **问题**: 虽然后端有 `ThrottlerModule`（60 次/分钟），但 Nginx 层无 `limit_req` 配置
+- **影响**: 大量请求仍然消耗后端资源
+- **修复**: 添加 `limit_req_zone` + `limit_req` 针对 `/api/` 路径
+
+#### NM-7. Nginx 缺少静态资源缓存头
+- **文件**: `docker/nginx/docker-compose.conf`
+- **问题**: 仅 `/uploads/` 设置了 30 天缓存，`/_next/static/` 和 `/assets/` 缺少缓存配置
+- **影响**: 重复加载静态资源，页面速度变慢
+- **修复**: 为 `/_next/static/` 添加 `expires 1y` + `Cache-Control: immutable`
+
+#### NM-8. 权限列表前后端不同步风险
+- **文件**: `server/src/database/seeds/auth.seed.ts` ↔ `admin/src/config/permissions.ts`
+- **问题**: 44 个权限需手工同步，CLAUDE.md 中有提醒但仍是手动流程
+- **影响**: 新增权限时遗漏前端映射
+- **修复**: 创建脚本从后端种子文件自动生成前端权限配置
+
+#### NM-9. JsonLd 组件不必要地使用 'use client'
+- **文件**: `frontend/src/components/JsonLd.tsx`
+- **问题**: JSON-LD 结构化数据可以在服务端直接渲染到 `<script>` 标签中
+- **影响**: 增加客户端 JS 体积，SEO 爬虫可能延迟发现结构化数据
+- **修复**: 改为 Server Component，直接在 `<head>` 中渲染 `<script type="application/ld+json">`
+
+#### NM-10. RichContent DOMPurify 动态导入有闪烁问题
+- **文件**: `frontend/src/components/RichContent.tsx:55`
+- **问题**: `setSanitized(null)` 在 useEffect 开始时清空内容，导致页面闪烁
+- **影响**: 用户体验差，尤其在弱网环境下
+- **修复**: 保留上一次 sanitized 的值直到新的处理完成，或在构建时预处理 HTML
+
+---
+
+### 🔵 新发现问题（Low）
+
+#### NL-1. 缓存标签命名不一致
+- **文件**: 多个 service 文件
+- **问题**: 混用 `'news-list'`（中划线）和 `'news_list'`（下划线）
+- **修复**: 创建 `CACHE_TAGS` 常量集中管理
+
+#### NL-2. health.module 多余的 TypeOrmModule 导入
+- **文件**: `server/src/modules/health/health.module.ts`
+- **问题**: 导入了 TypeOrmModule 但 health service 不需要数据库查询
+- **修复**: 移除多余导入
+
+#### NL-3. Admin 上传组件代码重复
+- **文件**: `EnhancedUploadField.tsx`、`UploadField.tsx`、`MultiImageUploadField.tsx`
+- **问题**: 三个上传组件有 70% 的重复代码
+- **修复**: 合并为单一 `ImageUpload` 组件，通过 `mode` 属性区分单图/多图
+
+#### NL-4. Admin CRUD 页面代码复用率低
+- **文件**: `AdminUsersPage.tsx`（700+ 行）、`RolesPage.tsx`
+- **问题**: 未使用 `CrudPage` 组件，大量表单逻辑重复
+- **修复**: 抽象 `useCrudPage` hook + 模态框管理器
+
+#### NL-5. 前端列表页无虚拟滚动
+- **文件**: `frontend/src/components/NewsListClient.tsx` 等
+- **问题**: 大量数据时列表渲染性能差
+- **修复**: 使用 `@tanstack/react-virtual` 实现虚拟滚动
+
+#### NL-6. Admin 状态管理过于简单
+- **文件**: `admin/src/stores/auth-store.ts`
+- **问题**: 每个页面 8+ 个 `useState`，无全局状态管理，无数据缓存
+- **修复**: 引入 `Zustand` 或 `TanStack Query`
+
+#### NL-7. MariaDB 慢查询日志未持久化
+- **文件**: `docker/mariadb/my.cnf:16`
+- **问题**: `slow_query_log` 写入容器文件系统，重启后丢失
+- **修复**: 挂载日志卷到宿主机
+
+#### NL-8. Docker Compose 缺少日志轮转配置
+- **文件**: `docker-compose.yml`
+- **问题**: 所有服务使用默认日志驱动，日志持续增长
+- **修复**: 添加 `logging: driver: json-file options: max-size: "10m" max-file: "3"`
+
+---
+
+### 📊 补充审查问题总览
+
+| 严重程度 | 后端 | Admin | Frontend | 基础设施 | 总计 |
+|---------|------|-------|----------|---------|------|
+| 🟠 High | 1 | 1 | 0 | 2 | **4** |
+| 🟡 Medium | 3 | 1 | 4 | 2 | **10** |
+| 🔵 Low | 1 | 2 | 1 | 4 | **8** |
+| **合计** | **5** | **4** | **5** | **8** | **22** |
+
+---
+
+### 🎯 建议修复路线图
+
+#### 第三周（安全 + 稳定性）
+| 编号 | 描述 | 工作量 | 验证方式 |
+|------|------|--------|---------|
+| NH-1 | REVALIDATION_SECRET 移除默认值 | 5 分钟 | 配置缺失时启动失败 |
+| NH-2 | Admin Dockerfile 添加 tsc 检查 | 5 分钟 | Docker 构建通过 |
+| NH-3 | 启用 Frontend/Admin 健康检查 | 10 分钟 | `docker compose ps` 显示 healthy |
+| NH-4 | 8089 端口 HTTPS 或 IP 白名单 | 30 分钟 | HTTP 请求被拒绝 |
+| NM-1 | 前端页面添加 revalidate 配置 | 15 分钟 | 内容更新后 5 分钟内可见 |
+| NM-2 | siteName 动态获取 | 20 分钟 | 页面 title 包含站点名 |
+
+#### 第四周（代码质量 + 性能）
+| 编号 | 描述 | 工作量 | 验证方式 |
+|------|------|--------|---------|
+| NM-3 | CacheRevalidation 统一 ConfigService | 10 分钟 | 单元测试通过 |
+| NM-4 | fixFilenameEncoding 去重 | 15 分钟 | 上传功能正常 |
+| NM-5 | HTML 清理逻辑抽取 | 20 分钟 | 内容保存正常 |
+| NM-6 | Nginx API 限流 | 15 分钟 | 压测显示限流生效 |
+| NM-7 | 静态资源缓存头 | 10 分钟 | Lighthouse 评分提升 |
+| NM-9 | JsonLd 改为 Server Component | 15 分钟 | 结构化数据测试通过 |
+| NM-10 | RichContent 防闪烁 | 20 分钟 | 弱网下无闪烁 |
+
+#### 持续优化（非紧急）
+| 编号 | 描述 | 备注 |
+|------|------|------|
+| NL-1 ~ NL-8 | 代码复用、日志持久化等 | 随迭代逐步优化 |
