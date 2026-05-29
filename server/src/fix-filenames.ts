@@ -6,24 +6,7 @@
  */
 
 import * as mysql from 'mysql2/promise';
-
-/**
- * 修复 Multer/busboy 的 Latin-1 误解析问题
- */
-function fixFilenameEncoding(filename: string): string {
-  try {
-    if (/[\x80-\xFF]/.test(filename)) {
-      const buffer = Buffer.from(filename, 'latin1');
-      const decoded = buffer.toString('utf8');
-      if (/[\u4e00-\u9fa5]/.test(decoded)) {
-        return decoded;
-      }
-    }
-  } catch {
-    // 忽略
-  }
-  return filename;
-}
+import { fixFilenameEncoding } from './common/utils/fix-filename-encoding';
 
 async function bootstrap() {
   console.log('🔧 开始修复数据库中的中文文件名乱码...\n');
