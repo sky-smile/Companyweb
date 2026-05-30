@@ -27,6 +27,10 @@ export class AnnouncementService {
   }
 
   async create(dto: CreateAnnouncementDto, currentUser: AuthenticatedAdminUser) {
+    // 发布权限验证：无 announcement:publish 权限时强制状态为草稿
+    if (dto.status === 1 && !currentUser.isSuperAdmin && !currentUser.permissions.includes('*:*') && !currentUser.permissions.includes('announcement:publish')) {
+      dto = { ...dto, status: 0 };
+    }
     const sanitizedDto = sanitizeDtoContent(dto);
     const result = await this.announcementRepository.create(sanitizedDto, currentUser.userId);
     this.cacheRevalidation.revalidate([CACHE_TAGS.ANNOUNCEMENTS_LIST]).catch(() => {});
@@ -34,6 +38,10 @@ export class AnnouncementService {
   }
 
   async update(id: string, dto: UpdateAnnouncementDto, currentUser: AuthenticatedAdminUser) {
+    // 发布权限验证：无 announcement:publish 权限时强制状态为草稿
+    if (dto.status === 1 && !currentUser.isSuperAdmin && !currentUser.permissions.includes('*:*') && !currentUser.permissions.includes('announcement:publish')) {
+      dto = { ...dto, status: 0 };
+    }
     const sanitizedDto = sanitizeDtoContent(dto);
     const result = await this.announcementRepository.update(id, sanitizedDto, currentUser.userId);
     this.cacheRevalidation.revalidate([CACHE_TAGS.ANNOUNCEMENTS_LIST, CACHE_TAGS.announcementDetail(id)]).catch(() => {});

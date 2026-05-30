@@ -9,12 +9,15 @@ interface RichContentProps {
   style?: React.CSSProperties;
 }
 
+/** 允许在 style 属性中保留的 CSS 属性 */
+const ALLOWED_STYLE_PROPS = ['text-align', 'margin-left'];
+
 const DOM_PURIFY_CONFIG = {
   ALLOWED_TAGS: [
     'p', 'br', 'hr',
     'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
     'ul', 'ol', 'li',
-    'strong', 'b', 'em', 'i',
+    'strong', 'b', 'em', 'i', 'u', 's', 'del', 'mark',
     'a', 'img',
     'blockquote', 'pre', 'code',
     'table', 'thead', 'tbody', 'tr', 'th', 'td',
@@ -24,8 +27,10 @@ const DOM_PURIFY_CONFIG = {
     'href', 'target', 'rel',
     'src', 'alt', 'width', 'height',
     'colspan', 'rowspan',
-    'class',
+    'class', 'style',
   ],
+  // 注意：DOMPurify 3.x 不支持 ALLOWED_STYLE_PROPS 配置项，
+  // 需要通过 uponSanitizeAttribute 钩子过滤 CSS 属性
   ALLOWED_URI_REGEXP: /^(?:(?:(?:f|ht)tps?|mailto|tel|callto|sms|cid|xmpp):|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i,
   ADD_ATTR: ['target'],
   FORCE_BODY: true,
@@ -64,9 +69,27 @@ export function RichContent({ content, className, fallback = '内容待补充。
     import('dompurify').then((mod) => {
       if (!active) return;
       const DOMPurify = mod.default;
-      const clean = DOMPurify.sanitize(content, DOM_PURIFY_CONFIG) as string;
+
+      // DOMPurify 3.x 不支持 ALLOWED_STYLE_PROPS，通过钩子过滤 CSS 属性
+      DOMPurify.addHook('uponSanitizeAttribute', (_node, data) => {
+        if (data.attrName === 'style' && data.attrValue) {
+          const filtered = data.attrValue
+            .split(';')
+            .map((prop) => prop.trim())
+            .filter((prop) => {
+              const name = prop.split(':')[0]?.trim().toLowerCase();
+              return name && ALLOWED_STYLE_PROPS.includes(name);
+            })
+            .join('; ');
+          data.attrValue = filtered;
+        }
+      });
+
+      const clean = DOMPurify.sanitize(content, DOM_PURIFY_CONFIG);
       setSanitized(wrapTables(ensureImgAlt(clean)));
       prevContentRef.current = content;
+
+      DOMPurify.removeAllHooks();
     });
 
     return () => {

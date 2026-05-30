@@ -586,23 +586,8 @@
 
 /* 总经理致辞布局 */
 .speechLayout {
-  display: grid;
-  grid-template-columns: 200px 1fr;
-  gap: 32px;
-  align-items: start;
-}
-
-.speechPortrait {
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.12);
-}
-
-.speechPortraitImg {
-  width: 100%;
-  height: auto;
-  display: block;
-  object-fit: cover;
+  max-width: 800px;
+  margin: 0 auto;
 }
 
 /* 车间图片 */

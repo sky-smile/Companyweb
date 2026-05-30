@@ -4,14 +4,14 @@
  * 使用 DOMPurify 库提供浏览器兼容的 XSS 防护
  */
 
-import DOMPurify from 'dompurify';
+import DOMPurify, { type Config } from 'dompurify';
 
 /** 允许保留的 HTML 标签（白名单） */
 const ALLOWED_TAGS = [
   'p', 'br', 'hr',
   'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
   'ul', 'ol', 'li',
-  'strong', 'b', 'em', 'i',
+  'strong', 'b', 'em', 'i', 'u', 's', 'del', 'mark',
   'a', 'img',
   'blockquote', 'pre', 'code',
   'table', 'thead', 'tbody', 'tr', 'th', 'td',
@@ -28,6 +28,9 @@ const ALLOWED_ATTR = [
   'style',
 ];
 
+/** 允许在 style 属性中使用的 CSS 属性 */
+const ALLOWED_STYLE_PROPS = ['text-align', 'margin-left'];
+
 /**
  * 清理 HTML 内容
  * - 移除不在白名单中的标签（保留内部文本）
@@ -38,16 +41,34 @@ const ALLOWED_ATTR = [
 export function sanitizeHtml(html: string): string {
   if (!html || typeof html !== 'string') return '';
 
-  // 配置 DOMPurify
-  const config: DOMPurify.Config = {
+  const config: Config = {
     ALLOWED_TAGS,
     ALLOWED_ATTR,
-    // 允许 style 属性
     ALLOW_DATA_ATTR: false,
   };
 
-  // 使用 DOMPurify 进行清理
-  let result = DOMPurify.sanitize(html, config) as string;
+  // DOMPurify 3.x 不支持 ALLOWED_STYLE_PROPS 配置项，
+  // 需要通过钩子过滤 style 属性中不允许的 CSS 属性
+  DOMPurify.addHook('uponSanitizeAttribute', (_node, data) => {
+    if (data.attrName === 'style' && data.attrValue) {
+      // 解析并只保留允许的 CSS 属性
+      const filtered = data.attrValue
+        .split(';')
+        .map((prop) => prop.trim())
+        .filter((prop) => {
+          const name = prop.split(':')[0]?.trim().toLowerCase();
+          return name && ALLOWED_STYLE_PROPS.includes(name);
+        })
+        .join('; ');
+
+      data.attrValue = filtered;
+    }
+  });
+
+  let result = DOMPurify.sanitize(html, config);
+
+  // 移除钩子，避免影响后续调用
+  DOMPurify.removeAllHooks();
 
   // 清理多余空行
   result = result.replace(/(<br\s*\/?>\s*){3,}/gi, '<br><br>');

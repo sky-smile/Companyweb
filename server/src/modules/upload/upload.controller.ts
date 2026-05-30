@@ -119,7 +119,7 @@ export class UploadController {
   }
 
   @Delete('files/:id')
-  @Permissions('upload:image')
+  @Permissions('upload:delete')
   async deleteFile(@Param('id', new ParseIntPipe()) id: number) {
     const result = await this.uploadService.remove(id);
     return {

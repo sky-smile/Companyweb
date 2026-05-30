@@ -3,7 +3,7 @@
 # =============================================
 
 # ── 构建阶段 ──────────────────────────────────
-FROM node:20-alpine AS builder
+FROM node:lts-alpine AS builder
 
 WORKDIR /app
 
@@ -21,7 +21,7 @@ COPY . .
 RUN pnpm run build
 
 # ── 生产阶段 ──────────────────────────────────
-FROM node:20-alpine AS runner
+FROM node:lts-alpine AS runner
 
 WORKDIR /app
 

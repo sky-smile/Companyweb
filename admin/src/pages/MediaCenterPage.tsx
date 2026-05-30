@@ -36,6 +36,7 @@ import { uploadService } from '../services/upload-service';
 import { FolderSelector } from '../components/common';
 import { useMessage } from '../hooks/useMessage';
 import { getErrorMessage } from '../lib/error-utils';
+import { authStore } from '../stores/auth-store';
 
 const { Dragger } = Upload;
 
@@ -265,8 +266,9 @@ export function MediaCenterPage() {
             onConfirm={() => handleDelete(record.id)}
             okText="确定"
             cancelText="取消"
+            disabled={!authStore.hasPermission('upload:delete')}
           >
-            <Button type="link" size="small" danger icon={<DeleteOutlined />}>
+            <Button type="link" size="small" danger icon={<DeleteOutlined />} disabled={!authStore.hasPermission('upload:delete')}>
               删除
             </Button>
           </Popconfirm>
@@ -388,12 +390,18 @@ export function MediaCenterPage() {
                 setFilterFolder(value || '');
                 setPage(1);
               }}
-              options={
-                statistics?.byFolder.map((item) => ({
-                  label: `${item.folder} (${item.count})`,
-                  value: item.folder,
-                })) || []
-              }
+              options={(() => {
+                const defaultFolders = ['common', 'banners', 'news', 'products', 'announcements', 'content-files', 'logos'];
+                const apiFolders = statistics?.byFolder.map((item) => item.folder) || [];
+                const allFolders = Array.from(new Set([...defaultFolders, ...apiFolders])).sort();
+                return allFolders.map((folder) => {
+                  const stat = statistics?.byFolder.find((item) => item.folder === folder);
+                  return {
+                    label: stat ? `${folder} (${stat.count})` : folder,
+                    value: folder,
+                  };
+                });
+              })()}
             />
 
             <Input.Search

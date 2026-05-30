@@ -3,7 +3,7 @@
 # =============================================
 
 # ── 构建阶段 ──────────────────────────────────
-FROM node:20-alpine AS builder
+FROM node:lts-alpine AS builder
 
 WORKDIR /app
 
@@ -26,7 +26,7 @@ ENV VITE_FRONTEND_URL=${VITE_FRONTEND_URL:-}
 RUN pnpm exec tsc --noEmit && npx vite build
 
 # ── 生产阶段 ──────────────────────────────────
-FROM nginx:alpine AS runner
+FROM nginx:stable-alpine AS runner
 
 # 复制 nginx 配置（静态文件服务）
 COPY docker/nginx-static.conf /etc/nginx/conf.d/default.conf

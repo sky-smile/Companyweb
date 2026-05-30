@@ -6,6 +6,7 @@ import { PublishStatus, RichTextEditor, StatusSwitch } from '../components/commo
 import { announcementService } from '../services/announcement-service';
 import { CreateAnnouncementPayload } from '../types/announcement';
 import { useMessage } from '../hooks/useMessage';
+import { authStore } from '../stores/auth-store';
 
 export function AnnouncementEditPage() {
   const [form] = Form.useForm<CreateAnnouncementPayload>();
@@ -114,7 +115,7 @@ export function AnnouncementEditPage() {
                 valuePropName="value"
                 getValueFromEvent={(checked: boolean) => (checked ? 1 : 0)}
               >
-                <PublishStatus />
+                <PublishStatus canPublish={authStore.hasPermission('announcement:publish')} />
               </Form.Item>
 
               <Form.Item

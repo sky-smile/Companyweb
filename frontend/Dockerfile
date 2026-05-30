@@ -3,7 +3,7 @@
 # =============================================
 
 # ── 构建阶段 ──────────────────────────────────
-FROM node:20-alpine AS builder
+FROM node:lts-alpine AS builder
 
 WORKDIR /app
 
@@ -27,13 +27,13 @@ COPY . .
 # 设置环境变量（供 Next.js 构建时使用）
 ENV NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL:-/api}
 ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-http://localhost}
-ENV NEXT_PUBLIC_SITE_NAME=${NEXT_PUBLIC_SITE_NAME:-IBO Chemical}
+ENV NEXT_PUBLIC_SITE_NAME="${NEXT_PUBLIC_SITE_NAME:-IBO Chemical}"
 
 # 构建
 RUN pnpm run build
 
 # ── 生产阶段 ──────────────────────────────────
-FROM node:20-alpine AS runner
+FROM node:lts-alpine AS runner
 
 WORKDIR /app
 

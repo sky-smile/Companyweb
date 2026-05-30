@@ -6,6 +6,7 @@ import { MediaPicker, MultiImageUploadField, ProductParametersEditor, parseParam
 import { productService } from '../services/product-service';
 import { CreateProductPayload, ProductCategoryItem } from '../types/product';
 import { useMessage } from '../hooks/useMessage';
+import { authStore } from '../stores/auth-store';
 
 export function ProductEditPage() {
   const [form] = Form.useForm<CreateProductPayload>();
@@ -170,7 +171,7 @@ export function ProductEditPage() {
                     valuePropName="value"
                     getValueFromEvent={(checked: boolean) => (checked ? 1 : 0)}
                   >
-                    <PublishStatus />
+                    <PublishStatus canPublish={authStore.hasPermission('product:publish')} />
                   </Form.Item>
 
                   <Form.Item label="排序" name="sort">

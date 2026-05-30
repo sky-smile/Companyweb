@@ -159,15 +159,6 @@ export default function CompanyPage() {
             <h2 className={styles.sectionTitle}>总经理致辞</h2>
           </div>
           <div className={styles.speechLayout}>
-            <div className={styles.speechPortrait}>
-              <Image
-                src="/ppt-images/slide05_01.webp"
-                alt="总经理"
-                width={200}
-                height={280}
-                className={styles.speechPortraitImg}
-              />
-            </div>
             <div className={styles.speechCard}>
               <div className={styles.speechQuote}>&ldquo;</div>
               <p className={styles.speechText}>

@@ -45,6 +45,10 @@ export class NewsService {
   }
 
   async createNews(dto: CreateNewsDto, currentUser: AuthenticatedAdminUser) {
+    // 发布权限验证：无 news:publish 权限时强制状态为草稿
+    if (dto.status === 1 && !currentUser.isSuperAdmin && !currentUser.permissions.includes('*:*') && !currentUser.permissions.includes('news:publish')) {
+      dto = { ...dto, status: 0 };
+    }
     const sanitizedDto = sanitizeDtoContent(dto);
     const result = await this.newsRepository.createNews(sanitizedDto, currentUser.userId);
     this.cacheRevalidation.revalidate([CACHE_TAGS.NEWS_LIST]).catch(() => {});
@@ -52,6 +56,10 @@ export class NewsService {
   }
 
   async updateNews(id: string, dto: UpdateNewsDto, currentUser: AuthenticatedAdminUser) {
+    // 发布权限验证：无 news:publish 权限时强制状态为草稿
+    if (dto.status === 1 && !currentUser.isSuperAdmin && !currentUser.permissions.includes('*:*') && !currentUser.permissions.includes('news:publish')) {
+      dto = { ...dto, status: 0 };
+    }
     const sanitizedDto = sanitizeDtoContent(dto);
     const result = await this.newsRepository.updateNews(id, sanitizedDto, currentUser.userId);
     this.cacheRevalidation.revalidate([CACHE_TAGS.NEWS_LIST, CACHE_TAGS.newsDetail(id)]).catch(() => {});

@@ -46,6 +46,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
       { code: 'news:create', name: '创建新闻', description: '发布新新闻' },
       { code: 'news:update', name: '编辑新闻', description: '编辑已有新闻' },
       { code: 'news:delete', name: '删除新闻', description: '删除新闻' },
+      { code: 'news:publish', name: '发布新闻', description: '将新闻状态改为已发布' },
     ],
   },
   {
@@ -66,6 +67,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
       { code: 'announcement:create', name: '创建公告', description: '发布新公告' },
       { code: 'announcement:update', name: '编辑公告', description: '编辑已有公告' },
       { code: 'announcement:delete', name: '删除公告', description: '删除公告' },
+      { code: 'announcement:publish', name: '发布公告', description: '将公告状态改为已发布' },
     ],
   },
   {
@@ -76,6 +78,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
       { code: 'product:create', name: '创建产品', description: '添加新产品' },
       { code: 'product:update', name: '编辑产品', description: '编辑产品信息' },
       { code: 'product:delete', name: '删除产品', description: '删除产品' },
+      { code: 'product:publish', name: '发布产品', description: '将产品状态改为已发布' },
     ],
   },
   {
@@ -120,6 +123,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
     permissions: [
       { code: 'upload:image', name: '上传图片', description: '上传图片文件' },
       { code: 'upload:file', name: '上传文件', description: '上传普通文件' },
+      { code: 'upload:delete', name: '删除文件', description: '删除已上传的文件' },
     ],
   },
 ];

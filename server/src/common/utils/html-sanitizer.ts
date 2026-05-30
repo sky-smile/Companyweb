@@ -11,7 +11,7 @@ const ALLOWED_TAGS = [
   'p', 'br', 'hr',
   'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
   'ul', 'ol', 'li',
-  'strong', 'b', 'em', 'i',
+  'strong', 'b', 'em', 'i', 'u', 's', 'del', 'mark',
   'a', 'img',
   'blockquote', 'pre', 'code',
   'table', 'thead', 'tbody', 'tr', 'th', 'td',
@@ -22,14 +22,32 @@ const ALLOWED_TAGS = [
 const ALLOWED_ATTRS: Record<string, string[]> = {
   a: ['href', 'target', 'rel'],
   img: ['src', 'alt', 'width', 'height'],
-  td: ['colspan', 'rowspan'],
-  th: ['colspan', 'rowspan'],
+  td: ['colspan', 'rowspan', 'style'],
+  th: ['colspan', 'rowspan', 'style'],
+  p: ['style'],
+  h1: ['style'],
+  h2: ['style'],
+  h3: ['style'],
+  h4: ['style'],
+  h5: ['style'],
+  h6: ['style'],
+  div: ['style'],
+  span: ['style'],
+};
+
+/** 允许的 CSS 样式属性（仅保留安全的排版属性） */
+const ALLOWED_STYLES: Record<string, Record<string, RegExp[]>> = {
+  '*': {
+    'text-align': [/^left$/, /^center$/, /^right$/, /^justify$/],
+    'margin-left': [/^\d+(?:px|em|rem)$/],
+  },
 };
 
 /** sanitize-html 配置 */
 const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
   allowedTags: ALLOWED_TAGS,
   allowedAttributes: ALLOWED_ATTRS,
+  allowedStyles: ALLOWED_STYLES,
   // 禁止所有 style 和 class
   disallowedTagsMode: 'discard',
   // 自定义过滤器：移除空 span/div

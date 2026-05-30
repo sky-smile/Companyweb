@@ -19,6 +19,7 @@ const permissions = [
   ['Create news', 'news:create', 'news', 'create'],
   ['Update news', 'news:update', 'news', 'update'],
   ['Delete news', 'news:delete', 'news', 'delete'],
+  ['Publish news', 'news:publish', 'news', 'publish'],
   ['View news categories', 'news-category:view', 'news-category', 'view'],
   ['Create news categories', 'news-category:create', 'news-category', 'create'],
   ['Update news categories', 'news-category:update', 'news-category', 'update'],
@@ -27,6 +28,7 @@ const permissions = [
   ['Create announcements', 'announcement:create', 'announcement', 'create'],
   ['Update announcements', 'announcement:update', 'announcement', 'update'],
   ['Delete announcements', 'announcement:delete', 'announcement', 'delete'],
+  ['Publish announcements', 'announcement:publish', 'announcement', 'publish'],
   ['View site pages', 'site-page:view', 'site-page', 'view'],
   ['Update site pages', 'site-page:update', 'site-page', 'update'],
   ['View site settings', 'site-setting:view', 'site-setting', 'view'],
@@ -37,6 +39,7 @@ const permissions = [
   ['Delete banners', 'banner:delete', 'banner', 'delete'],
   ['Upload images', 'upload:image', 'upload', 'image'],
   ['Upload files', 'upload:file', 'upload', 'file'],
+  ['Delete files', 'upload:delete', 'upload', 'delete'],
   ['View product categories', 'product-category:view', 'product-category', 'view'],
   ['Create product categories', 'product-category:create', 'product-category', 'create'],
   ['Update product categories', 'product-category:update', 'product-category', 'update'],
@@ -45,6 +48,7 @@ const permissions = [
   ['Create products', 'product:create', 'product', 'create'],
   ['Update products', 'product:update', 'product', 'update'],
   ['Delete products', 'product:delete', 'product', 'delete'],
+  ['Publish products', 'product:publish', 'product', 'publish'],
 ];
 
 async function seed(): Promise<void> {

@@ -31,24 +31,30 @@ export function StatusSwitch({
 
 /**
  * 发布状态选择器
+ * @param canPublish - 是否有发布权限，无权限时隐藏"已发布"选项
  */
 interface PublishStatusProps {
   value?: number;
   onChange?: (value: number) => void;
   disabled?: boolean;
+  canPublish?: boolean;
 }
 
-export function PublishStatus({ value = 0, onChange, disabled = false }: PublishStatusProps) {
+export function PublishStatus({ value = 0, onChange, disabled = false, canPublish = true }: PublishStatusProps) {
+  const options = canPublish
+    ? [
+        { label: '草稿', value: 0 },
+        { label: '已发布', value: 1 },
+      ]
+    : [{ label: '草稿', value: 0 }];
+
   return (
     <Select
       value={value}
       onChange={onChange}
       disabled={disabled}
       style={{ width: 120 }}
-      options={[
-        { label: '草稿', value: 0 },
-        { label: '已发布', value: 1 },
-      ]}
+      options={options}
     />
   );
 }

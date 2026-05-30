@@ -6,6 +6,7 @@ import { EnhancedUploadField, MediaPicker, PublishStatus, RichTextEditor, Status
 import { newsService } from '../services/news-service';
 import { CreateNewsPayload, NewsCategoryItem, NewsItem } from '../types/news';
 import { useMessage } from '../hooks/useMessage';
+import { authStore } from '../stores/auth-store';
 
 export function NewsEditPage() {
   const [form] = Form.useForm<CreateNewsPayload>();
@@ -142,7 +143,7 @@ export function NewsEditPage() {
                     valuePropName="value"
                     getValueFromEvent={(checked: boolean) => (checked ? 1 : 0)}
                   >
-                    <PublishStatus />
+                    <PublishStatus canPublish={authStore.hasPermission('news:publish')} />
                   </Form.Item>
 
                   <Form.Item
