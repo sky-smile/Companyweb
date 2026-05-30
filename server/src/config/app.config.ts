@@ -29,6 +29,6 @@ export const appConfig = () => ({
   },
   frontend: {
     url: process.env.FRONTEND_URL ?? '',
-    revalidationSecret: process.env.REVALIDATION_SECRET ?? '',
+    revalidationSecret: process.env.REVALIDATION_SECRET,
   },
 });
