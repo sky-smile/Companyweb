@@ -1,98 +1,55 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { Button, Card, Col, Form, Input, Row, Select, Space, Spin, Typography, Breadcrumb } from 'antd';
-import { ArrowLeftOutlined, SaveOutlined } from '@ant-design/icons';
+import { useParams } from 'react-router-dom';
+import { Card, Col, Form, Input, Row, Select, Space } from 'antd';
 import { ImageUpload, MediaPicker, PublishStatus, RichTextEditor, StatusSwitch } from '../components/common';
 import { newsService } from '../services/news-service';
-import { CreateNewsPayload, NewsCategoryItem, NewsItem } from '../types/news';
-import { useMessage } from '../hooks/useMessage';
+import { CreateNewsPayload, NewsCategoryItem } from '../types/news';
 import { authStore } from '../stores/auth-store';
+import { useEditForm } from '../hooks/useEditForm';
+import { LoadingSpinner } from '../components/LoadingSpinner';
+import { EditPageLayout } from '../components/EditPageLayout';
 
 export function NewsEditPage() {
-  const [form] = Form.useForm<CreateNewsPayload>();
-  const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const isEdit = Boolean(id);
-  const message = useMessage();
-
-  const [loading, setLoading] = useState(false);
-  const [initLoading, setInitLoading] = useState(isEdit);
   const [categories, setCategories] = useState<NewsCategoryItem[]>([]);
 
+  const { form, loading, initLoading, handleSubmit, navigate } = useEditForm<CreateNewsPayload>({
+    id,
+    isEdit,
+    listPath: '/content/news',
+    detailService: (id) => newsService.detail(id),
+    createService: (data) => newsService.create(data),
+    updateService: (id, data) => newsService.update(id, data),
+    defaultValues: { status: 0, isTop: 0 },
+    successMessages: {
+      create: '新闻已创建',
+      update: '新闻已更新',
+    },
+  });
+
+  // 加载分类列表
   useEffect(() => {
-    async function loadData() {
-      // 加载分类列表
-      const categoryResult = await newsService.listCategories();
-      setCategories(categoryResult);
-
-      // 如果是编辑模式，加载新闻详情
-      if (isEdit && id) {
-        setInitLoading(true);
-        try {
-          const detail = await newsService.detail(id);
-          form.setFieldsValue(detail);
-        } catch {
-          message.error('加载新闻详情失败');
-          navigate('/content/news');
-        } finally {
-          setInitLoading(false);
-        }
-      } else {
-        // 新增模式，设置默认值
-        form.setFieldsValue({ status: 0, isTop: 0 });
-      }
-    }
-
-    void loadData();
-  }, [id, isEdit, form, message, navigate]);
-
-  const handleSubmit = async (values: CreateNewsPayload) => {
-    setLoading(true);
-    try {
-      if (isEdit && id) {
-        await newsService.update(id, values);
-        message.success('新闻已更新');
-      } else {
-        await newsService.create(values);
-        message.success('新闻已创建');
-      }
-      navigate('/content/news');
-    } catch {
-      message.error(isEdit ? '更新失败' : '创建失败');
-    } finally {
-      setLoading(false);
-    }
-  };
+    newsService.listCategories().then(setCategories);
+  }, []);
 
   if (initLoading) {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 400 }}>
-        <Spin size="large" />
-      </div>
-    );
+    return <LoadingSpinner />;
   }
 
   return (
-    <Space orientation="vertical" size={24} style={{ width: '100%' }}>
-      {/* 面包屑导航 */}
-      <Breadcrumb
-        items={[
-          { title: <a onClick={() => navigate('/content/news')}>新闻管理</a> },
-          { title: isEdit ? '编辑新闻' : '新增新闻' },
-        ]}
-      />
-
-      {/* 页面标题 */}
-      <div>
-        <Typography.Title level={2} style={{ marginBottom: 8 }}>
-          {isEdit ? '编辑新闻' : '新增新闻'}
-        </Typography.Title>
-        <Typography.Text type="secondary">
-          {isEdit ? '修改新闻内容和设置' : '创建新的新闻文章'}
-        </Typography.Text>
-      </div>
-
-      {/* 表单卡片 */}
+    <EditPageLayout
+      title={isEdit ? '编辑新闻' : '新增新闻'}
+      description={isEdit ? '修改新闻内容和设置' : '创建新的新闻文章'}
+      breadcrumbs={[
+        { title: <a onClick={() => navigate('/content/news')}>新闻管理</a> },
+        { title: isEdit ? '编辑新闻' : '新增新闻' },
+      ]}
+      onBack={() => navigate('/content/news')}
+      onSubmit={() => form.submit()}
+      loading={loading}
+      submitText={isEdit ? '保存修改' : '创建新闻'}
+    >
       <Card>
         <Form
           form={form}
@@ -172,20 +129,8 @@ export function NewsEditPage() {
               </Card>
             </Col>
           </Row>
-
-          {/* 底部操作栏 */}
-          <div style={{ marginTop: 32, paddingTop: 24, borderTop: '1px solid #f0f0f0' }}>
-            <Space>
-              <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/content/news')}>
-                返回列表
-              </Button>
-              <Button type="primary" icon={<SaveOutlined />} htmlType="submit" loading={loading}>
-                {isEdit ? '保存修改' : '创建新闻'}
-              </Button>
-            </Space>
-          </div>
         </Form>
       </Card>
-    </Space>
+    </EditPageLayout>
   );
 }

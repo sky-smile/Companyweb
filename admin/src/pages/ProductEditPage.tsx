@@ -1,119 +1,78 @@
-import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { Button, Card, Col, Form, Input, Row, Select, Space, Spin, Typography, Breadcrumb } from 'antd';
-import { ArrowLeftOutlined, SaveOutlined } from '@ant-design/icons';
+import { useCallback, useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { Card, Col, Form, Input, Row, Select, Space } from 'antd';
 import { ImageUpload, MediaPicker, ProductParametersEditor, parseParametersJson, stringifyParametersJson, PublishStatus, RichTextEditor, SortInput } from '../components/common';
 import { productService } from '../services/product-service';
 import { CreateProductPayload, ProductCategoryItem } from '../types/product';
-import { useMessage } from '../hooks/useMessage';
 import { authStore } from '../stores/auth-store';
+import { useEditForm } from '../hooks/useEditForm';
+import { LoadingSpinner } from '../components/LoadingSpinner';
+import { EditPageLayout } from '../components/EditPageLayout';
 
 export function ProductEditPage() {
-  const [form] = Form.useForm<CreateProductPayload>();
-  const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const isEdit = Boolean(id);
-  const message = useMessage();
-
-  const [loading, setLoading] = useState(false);
-  const [initLoading, setInitLoading] = useState(isEdit);
   const [categories, setCategories] = useState<ProductCategoryItem[]>([]);
   const [parameters, setParameters] = useState<Array<{ key: string; value: string }>>([]);
 
+  // 数据加载完成后的回调：解析 parametersJson
+  const handleDataLoaded = useCallback((data: CreateProductPayload) => {
+    const parsedParams = parseParametersJson(data.parametersJson);
+    setParameters(parsedParams);
+  }, []);
+
+  const { form, loading, initLoading, handleSubmit, navigate } = useEditForm<CreateProductPayload>({
+    id,
+    isEdit,
+    listPath: '/content/products',
+    detailService: (id) => productService.detail(id),
+    createService: (data) => productService.create(data),
+    updateService: (id, data) => productService.update(id, data),
+    defaultValues: { status: 0, sort: 0 },
+    successMessages: {
+      create: '产品已创建',
+      update: '产品已更新',
+    },
+    onDataLoaded: handleDataLoaded,
+  });
+
+  // 加载分类列表
   useEffect(() => {
-    async function loadData() {
-      // 加载分类列表
-      const categoryResult = await productService.listCategories();
-      setCategories(categoryResult);
+    productService.listCategories().then(setCategories);
+  }, []);
 
-      // 如果是编辑模式，加载产品详情
-      if (isEdit && id) {
-        setInitLoading(true);
-        try {
-          const detail = await productService.detail(id);
-
-          // 解析 parametersJson 为可视化参数数组
-          const parsedParams = parseParametersJson(detail.parametersJson);
-          setParameters(parsedParams);
-
-          // 延迟设置表单值，确保表单已挂载
-          setTimeout(() => {
-            form.setFieldsValue(detail);
-          }, 0);
-        } catch {
-          message.error('加载产品详情失败');
-          navigate('/content/products');
-        } finally {
-          setInitLoading(false);
-        }
-      } else {
-        // 新增模式，设置默认值
-        form.setFieldsValue({ status: 0, sort: 0 });
-      }
-    }
-
-    void loadData();
-  }, [id, isEdit, form, message, navigate]);
-
-  const handleSubmit = async (values: CreateProductPayload) => {
-    setLoading(true);
-    try {
-      // 将可视化参数数组转换为 JSON 字符串
-      const jsonParams = stringifyParametersJson(parameters);
-      const submitData: CreateProductPayload = {
-        ...values,
-        parametersJson: jsonParams || undefined,
-      };
-
-      if (isEdit && id) {
-        await productService.update(id, submitData);
-        message.success('产品已更新');
-      } else {
-        await productService.create(submitData);
-        message.success('产品已创建');
-      }
-      navigate('/content/products');
-    } catch {
-      message.error(isEdit ? '更新失败' : '创建失败');
-    } finally {
-      setLoading(false);
-    }
+  // 重写 handleSubmit，注入 parametersJson
+  const handleFormSubmit = async (values: CreateProductPayload) => {
+    const jsonParams = stringifyParametersJson(parameters);
+    const submitData: CreateProductPayload = {
+      ...values,
+      parametersJson: jsonParams || undefined,
+    };
+    await handleSubmit(submitData);
   };
 
   if (initLoading) {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 400 }}>
-        <Spin size="large" />
-      </div>
-    );
+    return <LoadingSpinner />;
   }
 
   return (
-    <Space orientation="vertical" size={24} style={{ width: '100%' }}>
-      {/* 面包屑导航 */}
-      <Breadcrumb
-        items={[
-          { title: <a onClick={() => navigate('/content/products')}>产品管理</a> },
-          { title: isEdit ? '编辑产品' : '新增产品' },
-        ]}
-      />
-
-      {/* 页面标题 */}
-      <div>
-        <Typography.Title level={2} style={{ marginBottom: 8 }}>
-          {isEdit ? '编辑产品' : '新增产品'}
-        </Typography.Title>
-        <Typography.Text type="secondary">
-          {isEdit ? '修改产品信息和设置' : '创建新的产品条目'}
-        </Typography.Text>
-      </div>
-
-      {/* 表单卡片 */}
+    <EditPageLayout
+      title={isEdit ? '编辑产品' : '新增产品'}
+      description={isEdit ? '修改产品信息和设置' : '创建新的产品条目'}
+      breadcrumbs={[
+        { title: <a onClick={() => navigate('/content/products')}>产品管理</a> },
+        { title: isEdit ? '编辑产品' : '新增产品' },
+      ]}
+      onBack={() => navigate('/content/products')}
+      onSubmit={() => form.submit()}
+      loading={loading}
+      submitText={isEdit ? '保存修改' : '创建产品'}
+    >
       <Card>
         <Form
           form={form}
           layout="vertical"
-          onFinish={handleSubmit}
+          onFinish={handleFormSubmit}
           initialValues={{ status: 0, sort: 0 }}
         >
           <Row gutter={32}>
@@ -191,20 +150,8 @@ export function ProductEditPage() {
               </Card>
             </Col>
           </Row>
-
-          {/* 底部操作栏 */}
-          <div style={{ marginTop: 32, paddingTop: 24, borderTop: '1px solid #f0f0f0' }}>
-            <Space>
-              <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/content/products')}>
-                返回列表
-              </Button>
-              <Button type="primary" icon={<SaveOutlined />} htmlType="submit" loading={loading}>
-                {isEdit ? '保存修改' : '创建产品'}
-              </Button>
-            </Space>
-          </div>
         </Form>
       </Card>
-    </Space>
+    </EditPageLayout>
   );
 }

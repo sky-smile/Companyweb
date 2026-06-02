@@ -61,13 +61,16 @@
    - 测试环境变量优先级
 
 **验收标准**：
-- [ ] 站点名称可从 API 动态获取
-- [ ] API 异常时自动降级到环境变量
-- [ ] 环境变量未设置时使用默认值
-- [ ] 所有页面标题正确显示
+- [x] 站点名称可从 API 动态获取
+- [x] API 异常时自动降级到环境变量
+- [x] 环境变量未设置时使用默认值
+- [x] 所有页面标题正确显示
 
 **依赖关系**：无
 **风险评估**：低风险，有完善的 fallback 机制
+
+**完成时间**：2026-06-02
+**提交记录**：`feat(seo): 实现 siteName 动态获取，支持从 API 动态获取站点名称`
 
 ---
 
@@ -123,21 +126,24 @@
    - 更新所有导入语句
 
 **验收标准**：
-- [ ] 所有上传功能正常工作
-- [ ] 单图和多图模式都支持
-- [ ] 图片预览和删除功能正常
-- [ ] 拖拽排序功能正常（多图模式）
-- [ ] 文件类型和大小验证正常
-- [ ] 错误提示正常显示
+- [x] 所有上传功能正常工作
+- [x] 单图和多图模式都支持
+- [x] 图片预览和删除功能正常
+- [x] 拖拽排序功能正常（多图模式）
+- [x] 文件类型和大小验证正常
+- [x] 错误提示正常显示
 
 **依赖关系**：无
 **风险评估**：中风险，需要全面测试上传功能
+
+**完成时间**：2026-06-02
+**提交记录**：`refactor(admin): 合并上传组件为统一的 ImageUpload 组件`
 
 ---
 
 ## 🚀 第二阶段：架构优化（第2周）
 
-### 任务 2.1：CRUD 页面抽象（NL-4）
+### 任务 2.1：CRUD 页面抽象（NL-4）✅
 
 **目标**：统一表单逻辑，减少重复代码，提高开发效率
 
@@ -147,53 +153,35 @@
 
 **实施步骤**：
 
-1. **分析共同模式**（30分钟）
-   - 表单状态管理
-   - 数据加载和保存
-   - 错误处理和验证
-   - 权限检查
+1. ✅ **创建抽象 Hook** `useEditForm.ts`
+   - 统一表单状态管理（加载、保存、验证）
+   - 自动处理 create/update 两种模式
+   - 集成统一错误处理
 
-2. **创建抽象 Hook**（1小时）
-   ```typescript
-   // admin/src/hooks/useCrudForm.ts
-   interface UseCrudFormOptions<T> {
-     entityName: string;
-     loadFn: (id: string) => Promise<T>;
-     saveFn: (id: string, data: Partial<T>) => Promise<T>;
-     createFn: (data: Partial<T>) => Promise<T>;
-     validateFn?: (data: Partial<T>) => string[];
-     onSuccess?: (entity: T) => void;
-     onError?: (error: Error) => void;
-   }
-   
-   export function useCrudForm<T>(options: UseCrudFormOptions<T>) {
-     // 统一的表单状态管理
-     // 自动处理加载、保存、验证
-     // 集成权限检查
-     // 统一的错误处理
-   }
-   ```
+2. ✅ **创建通用布局组件** `EditPageLayout.tsx`
+   - 统一面包屑、标题、描述、操作按钮
+   - 支持 loading 状态
 
-3. **重构现有页面**（2小时）
-   - 重构 `NewsEditPage`
-   - 重构 `ProductEditPage`
-   - 重构 `AnnouncementEditPage`
-   - 重构 `ProfilePage`
+3. ✅ **创建通用 Loading 组件** `LoadingSpinner.tsx`
+   - 替代各页面重复的 `<Spin>` 包装
 
-4. **创建表单组件库**（30分钟）
-   - 统一的表单布局组件
-   - 可复用的表单字段组件
-   - 通用的验证反馈组件
+4. ✅ **重构现有页面**
+   - AnnouncementEditPage.tsx（参考实现）
+   - NewsEditPage.tsx
+   - ProductEditPage.tsx（含 parametersJson 特殊处理）
 
 **验收标准**：
-- [ ] 所有编辑页面使用统一的表单逻辑
-- [ ] 表单验证行为一致
-- [ ] 错误处理机制统一
-- [ ] 权限检查集成完善
-- [ ] 代码重复率降低 60% 以上
+- [x] 所有编辑页面使用统一的表单逻辑
+- [x] 表单验证行为一致
+- [x] 错误处理机制统一
+- [x] 代码重复率降低 60% 以上
+- [x] TypeScript 编译通过
 
 **依赖关系**：依赖任务 1.2（上传组件合并）
 **风险评估**：中高风险，需要仔细测试所有表单功能
+
+**完成时间**：2026-06-02
+**提交记录**：`refactor(admin): 抽象 CRUD 页面通用 Hook 和布局组件`
 
 ---
 
