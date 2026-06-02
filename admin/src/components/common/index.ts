@@ -1,6 +1,7 @@
 export { UploadField } from './UploadField';
 export { EnhancedUploadField } from './EnhancedUploadField';
 export { MultiImageUploadField } from './MultiImageUploadField';
+export { ImageUpload } from './ImageUpload';
 export { MediaPicker } from './MediaPicker';
 export { FolderSelector } from './FolderSelector';
 export { RichTextEditor } from './TiptapEditor';

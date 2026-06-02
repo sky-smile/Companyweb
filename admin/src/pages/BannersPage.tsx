@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Button, Card, Form, Image, Input, Modal, Popconfirm, Space, Switch, Table, Tag, Typography } from 'antd';
 import { DeleteOutlined, EditOutlined, PlusOutlined, ReloadOutlined, SaveOutlined } from '@ant-design/icons';
-import { EnhancedUploadField, MediaPicker, StatusSwitch } from '../components/common';
+import { ImageUpload, MediaPicker, StatusSwitch } from '../components/common';
 import { siteContentService } from '../services/site-content-service';
 import { BannerItem, CreateBannerPayload, UpdateBannerPayload } from '../types/site-content';
 import { useMessage } from '../hooks/useMessage';
@@ -207,7 +207,8 @@ export function BannersPage() {
             <MediaPicker folder="banners" />
           </Form.Item>
           <Form.Item label="上传新图片">
-            <EnhancedUploadField
+            <ImageUpload
+              mode="single"
               folder="banners"
               accept="image/*"
               onChange={(url) => bannerForm.setFieldValue('imageUrl', url)}

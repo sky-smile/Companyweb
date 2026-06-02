@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Button, Card, Col, Form, Input, Row, Select, Space, Spin, Typography, Breadcrumb } from 'antd';
 import { ArrowLeftOutlined, SaveOutlined } from '@ant-design/icons';
-import { EnhancedUploadField, MediaPicker, PublishStatus, RichTextEditor, StatusSwitch } from '../components/common';
+import { ImageUpload, MediaPicker, PublishStatus, RichTextEditor, StatusSwitch } from '../components/common';
 import { newsService } from '../services/news-service';
 import { CreateNewsPayload, NewsCategoryItem, NewsItem } from '../types/news';
 import { useMessage } from '../hooks/useMessage';
@@ -162,7 +162,8 @@ export function NewsEditPage() {
                 </Form.Item>
 
                 <Form.Item label="或上传新图片">
-                  <EnhancedUploadField
+                  <ImageUpload
+                    mode="single"
                     folder="news"
                     accept="image/*"
                     onChange={(url) => form.setFieldValue('coverImage', url)}

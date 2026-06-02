@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Button, Card, Col, Form, Input, Row, Select, Space, Spin, Typography, Breadcrumb } from 'antd';
 import { ArrowLeftOutlined, SaveOutlined } from '@ant-design/icons';
-import { MediaPicker, MultiImageUploadField, ProductParametersEditor, parseParametersJson, stringifyParametersJson, PublishStatus, RichTextEditor, SortInput } from '../components/common';
+import { ImageUpload, MediaPicker, ProductParametersEditor, parseParametersJson, stringifyParametersJson, PublishStatus, RichTextEditor, SortInput } from '../components/common';
 import { productService } from '../services/product-service';
 import { CreateProductPayload, ProductCategoryItem } from '../types/product';
 import { useMessage } from '../hooks/useMessage';
@@ -182,7 +182,7 @@ export function ProductEditPage() {
 
               <Card title="产品图片" size="small">
                 <Form.Item label="产品图片（最多5张）" name="imagesJson">
-                  <MultiImageUploadField folder="products" accept="image/*" maxCount={5} />
+                  <ImageUpload mode="multi" folder="products" accept="image/*" maxCount={5} />
                 </Form.Item>
 
                 <Form.Item label="从媒体库选择">
