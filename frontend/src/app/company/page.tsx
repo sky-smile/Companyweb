@@ -6,11 +6,13 @@ import styles from './company.module.css';
 
 export const revalidate = 86400;
 
-export const metadata: Metadata = buildMetadata({
-  title: '关于我们 - 白银市伊博化工科技有限公司',
-  description: '白银市伊博化工科技有限公司是一家2019年新建的高新技术企业，位于甘肃省白银市高新技术产业园银东精细化工园，占地70亩，总投资1.5亿元。',
-  path: '/company',
-});
+export async function generateMetadata(): Promise<Metadata> {
+  return buildMetadata({
+    title: '关于我们 - 白银市伊博化工科技有限公司',
+    description: '白银市伊博化工科技有限公司是一家2019年新建的高新技术企业，位于甘肃省白银市高新技术产业园银东精细化工园，占地70亩，总投资1.5亿元。',
+    path: '/company',
+  });
+}
 
 export default function CompanyPage() {
   return (

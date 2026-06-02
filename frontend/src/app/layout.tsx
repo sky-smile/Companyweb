@@ -15,11 +15,13 @@ const inter = Inter({
   variable: '--font-inter',
 });
 
-export const metadata: Metadata = buildMetadata({
-  title: '企业官网',
-  description: '企业官网、产品展示、新闻公告与联系方式统一对外展示平台。',
-  path: '/',
-});
+export async function generateMetadata(): Promise<Metadata> {
+  return buildMetadata({
+    title: '企业官网',
+    description: '企业官网、产品展示、新闻公告与联系方式统一对外展示平台。',
+    path: '/',
+  });
+}
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   // 获取站点设置
