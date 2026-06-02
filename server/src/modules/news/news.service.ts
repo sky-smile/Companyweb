@@ -35,7 +35,7 @@ export class NewsService {
   }
 
   async listNews(query: ListQueryDto) {
-    const { page, pageSize, keyword } = query;
+    const { page = 1, pageSize = 10, keyword } = query;
     const { items, total } = await this.newsRepository.listNewsPaginated(page, pageSize, keyword);
     return formatPaginatedResult(items, total, page, pageSize);
   }
@@ -73,7 +73,7 @@ export class NewsService {
   }
 
   async listPublicNews(query: ListQueryDto) {
-    const { page, pageSize, keyword } = query;
+    const { page = 1, pageSize = 10, keyword } = query;
     const { items, total } = await this.newsRepository.listPublicNewsPaginated(page, pageSize, keyword);
     return formatPaginatedResult(items, total, page, pageSize);
   }

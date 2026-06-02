@@ -35,7 +35,7 @@ export class ProductService {
   }
 
   async list(query: ListQueryDto, publicOnly = false) {
-    const { page, pageSize, keyword } = query;
+    const { page = 1, pageSize = 10, keyword } = query;
     const { items, total } = await this.productRepository.listProductsPaginated(page, pageSize, keyword, publicOnly);
     return formatPaginatedResult(items, total, page, pageSize);
   }

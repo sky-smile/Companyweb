@@ -18,7 +18,7 @@ export class AdminUserService {
   constructor(private readonly adminUserRepository: AdminUserRepository) {}
 
   async list(query: ListQueryDto) {
-    const { page, pageSize, keyword } = query;
+    const { page = 1, pageSize = 10, keyword } = query;
     const { items, total } = await this.adminUserRepository.listPaginated(page, pageSize, keyword);
     return formatPaginatedResult(items, total, page, pageSize);
   }

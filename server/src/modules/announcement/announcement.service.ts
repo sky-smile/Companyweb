@@ -17,7 +17,7 @@ export class AnnouncementService {
   ) {}
 
   async list(query: ListQueryDto) {
-    const { page, pageSize, keyword } = query;
+    const { page = 1, pageSize = 10, keyword } = query;
     const { items, total } = await this.announcementRepository.listPaginated(page, pageSize, keyword);
     return formatPaginatedResult(items, total, page, pageSize);
   }
@@ -55,7 +55,7 @@ export class AnnouncementService {
   }
 
   async listPublic(query: ListQueryDto) {
-    const { page, pageSize, keyword } = query;
+    const { page = 1, pageSize = 10, keyword } = query;
     const { items, total } = await this.announcementRepository.listPublicPaginated(page, pageSize, keyword);
     return formatPaginatedResult(items, total, page, pageSize);
   }
