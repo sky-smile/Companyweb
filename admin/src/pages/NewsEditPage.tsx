@@ -4,7 +4,7 @@ import { Card, Col, Form, Input, Row, Select, Space } from 'antd';
 import { ImageUpload, MediaPicker, PublishStatus, RichTextEditor, StatusSwitch } from '../components/common';
 import { newsService } from '../services/news-service';
 import { CreateNewsPayload, NewsCategoryItem } from '../types/news';
-import { authStore } from '../stores/auth-store';
+import { useAuthStore } from '../stores/auth-store';
 import { useEditForm } from '../hooks/useEditForm';
 import { LoadingSpinner } from '../components/LoadingSpinner';
 import { EditPageLayout } from '../components/EditPageLayout';
@@ -13,6 +13,7 @@ export function NewsEditPage() {
   const { id } = useParams<{ id: string }>();
   const isEdit = Boolean(id);
   const [categories, setCategories] = useState<NewsCategoryItem[]>([]);
+  const { hasPermission } = useAuthStore();
 
   const { form, loading, initLoading, handleSubmit, navigate } = useEditForm<CreateNewsPayload>({
     id,
@@ -100,7 +101,7 @@ export function NewsEditPage() {
                     valuePropName="value"
                     getValueFromEvent={(checked: boolean) => (checked ? 1 : 0)}
                   >
-                    <PublishStatus canPublish={authStore.hasPermission('news:publish')} />
+                    <PublishStatus canPublish={hasPermission('news:publish')} />
                   </Form.Item>
 
                   <Form.Item

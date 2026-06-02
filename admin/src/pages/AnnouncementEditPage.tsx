@@ -3,7 +3,7 @@ import { Card, Form, Input, Space } from 'antd';
 import { PublishStatus, RichTextEditor, StatusSwitch } from '../components/common';
 import { announcementService } from '../services/announcement-service';
 import { CreateAnnouncementPayload } from '../types/announcement';
-import { authStore } from '../stores/auth-store';
+import { useAuthStore } from '../stores/auth-store';
 import { useEditForm } from '../hooks/useEditForm';
 import { LoadingSpinner } from '../components/LoadingSpinner';
 import { EditPageLayout } from '../components/EditPageLayout';
@@ -11,6 +11,7 @@ import { EditPageLayout } from '../components/EditPageLayout';
 export function AnnouncementEditPage() {
   const { id } = useParams<{ id: string }>();
   const isEdit = Boolean(id);
+  const { hasPermission } = useAuthStore();
 
   const { form, loading, initLoading, handleSubmit, navigate } = useEditForm<CreateAnnouncementPayload>({
     id,
@@ -70,7 +71,7 @@ export function AnnouncementEditPage() {
                 valuePropName="value"
                 getValueFromEvent={(checked: boolean) => (checked ? 1 : 0)}
               >
-                <PublishStatus canPublish={authStore.hasPermission('announcement:publish')} />
+                <PublishStatus canPublish={hasPermission('announcement:publish')} />
               </Form.Item>
 
               <Form.Item

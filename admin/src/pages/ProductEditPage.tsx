@@ -4,7 +4,7 @@ import { Card, Col, Form, Input, Row, Select, Space } from 'antd';
 import { ImageUpload, MediaPicker, ProductParametersEditor, parseParametersJson, stringifyParametersJson, PublishStatus, RichTextEditor, SortInput } from '../components/common';
 import { productService } from '../services/product-service';
 import { CreateProductPayload, ProductCategoryItem } from '../types/product';
-import { authStore } from '../stores/auth-store';
+import { useAuthStore } from '../stores/auth-store';
 import { useEditForm } from '../hooks/useEditForm';
 import { LoadingSpinner } from '../components/LoadingSpinner';
 import { EditPageLayout } from '../components/EditPageLayout';
@@ -14,6 +14,7 @@ export function ProductEditPage() {
   const isEdit = Boolean(id);
   const [categories, setCategories] = useState<ProductCategoryItem[]>([]);
   const [parameters, setParameters] = useState<Array<{ key: string; value: string }>>([]);
+  const { hasPermission } = useAuthStore();
 
   // 数据加载完成后的回调：解析 parametersJson
   const handleDataLoaded = useCallback((data: CreateProductPayload) => {
@@ -130,7 +131,7 @@ export function ProductEditPage() {
                     valuePropName="value"
                     getValueFromEvent={(checked: boolean) => (checked ? 1 : 0)}
                   >
-                    <PublishStatus canPublish={authStore.hasPermission('product:publish')} />
+                    <PublishStatus canPublish={hasPermission('product:publish')} />
                   </Form.Item>
 
                   <Form.Item label="排序" name="sort">

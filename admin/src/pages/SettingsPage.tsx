@@ -2,7 +2,7 @@ import { Form, Input, Button, Card, Space, Typography } from 'antd';
 import { LockOutlined, SaveOutlined } from '@ant-design/icons';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { authStore } from '../stores/auth-store';
+import { useAuthStore } from '../stores/auth-store';
 import { adminUserService } from '../services/admin-user-service';
 import { authService } from '../services/auth-service';
 import { useMessage } from '../hooks/useMessage';
@@ -19,6 +19,7 @@ export function SettingsPage() {
   const [form] = Form.useForm<ChangePasswordPayload>();
   const [loading, setLoading] = useState(false);
   const message = useMessage();
+  const { profile, setProfile } = useAuthStore();
 
   async function handleChangePassword(values: ChangePasswordPayload) {
     if (values.newPassword !== values.confirmPassword) {
@@ -32,8 +33,8 @@ export function SettingsPage() {
       message.success('密码修改成功，其他设备已自动登出');
       // 后端已返回新 token（httpOnly Cookie），无需跳转登录
       // 刷新当前页面状态
-      const profile = await authService.getProfile();
-      authStore.setProfile(profile);
+      const updatedProfile = await authService.getProfile();
+      setProfile(updatedProfile);
     } catch (error) {
       message.error(getErrorMessage(error, '修改密码失败，请重试'));
     } finally {
@@ -120,15 +121,15 @@ export function SettingsPage() {
       <Card title="账号信息">
         <Typography.Paragraph>
           <Typography.Text strong>用户名：</Typography.Text>
-          {authStore.getProfile()?.username || '-'}
+          {profile?.username || '-'}
         </Typography.Paragraph>
         <Typography.Paragraph>
           <Typography.Text strong>角色：</Typography.Text>
-          {authStore.getProfile()?.roles.join(', ') || '未分配'}
+          {profile?.roles.join(', ') || '未分配'}
         </Typography.Paragraph>
         <Typography.Paragraph>
           <Typography.Text strong>超级管理员：</Typography.Text>
-          {authStore.getProfile()?.isSuperAdmin ? '是' : '否'}
+          {profile?.isSuperAdmin ? '是' : '否'}
         </Typography.Paragraph>
       </Card>
     </Space>

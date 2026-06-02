@@ -20,7 +20,7 @@ import {
 import { Avatar, Breadcrumb, Button, Dropdown, Layout, Menu, Space, Tooltip, Typography } from 'antd';
 import type { BreadcrumbProps, MenuProps } from 'antd';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { authStore } from '../stores/auth-store';
+import { useAuthStore } from '../stores/auth-store';
 import { authService } from '../services/auth-service';
 
 const { Header, Sider, Content } = Layout;
@@ -87,13 +87,13 @@ export function AdminLayout() {
   const navigate = useNavigate();
   const [collapsed, setCollapsed] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const profile = authStore.getProfile();
+  const { profile, hasPermission, clearSession } = useAuthStore();
 
   // 根据权限过滤菜单
   const filterMenuByPermission = (items: MenuItem[]): MenuItem[] => {
     return items.filter((item) => {
       if (!item.permission) return true;
-      return authStore.hasPermission(item.permission);
+      return hasPermission(item.permission);
     });
   };
 
@@ -179,7 +179,7 @@ export function AdminLayout() {
       danger: true,
       onClick: async () => {
         await authService.logout().catch(() => undefined);
-        authStore.clearSession();
+        clearSession();
         navigate('/login');
       },
     },

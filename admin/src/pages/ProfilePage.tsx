@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Button, Card, Descriptions, Form, Input, Space, Typography } from 'antd';
 import { EditOutlined, SaveOutlined } from '@ant-design/icons';
-import { authStore } from '../stores/auth-store';
+import { useAuthStore } from '../stores/auth-store';
 import { AuthProfile } from '../types/auth';
 import { adminUserService } from '../services/admin-user-service';
 import { useMessage } from '../hooks/useMessage';
@@ -12,9 +12,9 @@ export function ProfilePage() {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const message = useMessage();
+  const { profile: currentProfile, setProfile: updateProfile } = useAuthStore();
 
   useEffect(() => {
-    const currentProfile = authStore.getProfile();
     setProfile(currentProfile);
     if (currentProfile) {
       form.setFieldsValue({
@@ -24,7 +24,7 @@ export function ProfilePage() {
         permissions: currentProfile.permissions.length > 0 ? currentProfile.permissions.join(', ') : '继承自角色',
       });
     }
-  }, [form]);
+  }, [currentProfile, form]);
 
   async function handleSave() {
     const values = form.getFieldsValue();
@@ -33,7 +33,7 @@ export function ProfilePage() {
       const updatedProfile = await adminUserService.updateProfile({
         nickname: values.nickname,
       });
-      authStore.setProfile(updatedProfile);
+      updateProfile(updatedProfile);
       setProfile(updatedProfile);
       message.success('个人资料已更新');
       setEditing(false);

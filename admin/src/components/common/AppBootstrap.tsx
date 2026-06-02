@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Spin } from 'antd';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { authService } from '../../services/auth-service';
-import { authStore } from '../../stores/auth-store';
+import { useAuthStore } from '../../stores/auth-store';
 import { useMessage } from '../../hooks/useMessage';
 
 interface AppBootstrapProps {
@@ -14,6 +14,7 @@ export function AppBootstrap({ children }: AppBootstrapProps) {
   const location = useLocation();
   const navigate = useNavigate();
   useMessage();
+  const { profile, setProfile, clearSession } = useAuthStore();
 
   const toLogin = useCallback(() => {
     navigate('/login', { replace: true, state: { sessionExpired: true } });
@@ -31,16 +32,16 @@ export function AppBootstrap({ children }: AppBootstrapProps) {
         return;
       }
 
-      if (authStore.getProfile() !== null) {
+      if (profile !== null) {
         setLoading(false);
         return;
       }
 
       try {
-        const profile = await authService.getProfile();
-        authStore.setProfile(profile);
+        const fetchedProfile = await authService.getProfile();
+        setProfile(fetchedProfile);
       } catch {
-        authStore.clearSession();
+        clearSession();
         // 当前不在登录页则跳转登录，避免组件树未更新时被 ProtectedRoute 抢先渲染错误态
         if (location.pathname !== '/login') {
           toLogin();

@@ -2,7 +2,7 @@ import React from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Result, Button } from 'antd';
 import { AdminLayout } from '../layouts/AdminLayout';
-import { authStore } from '../stores/auth-store';
+import { useAuthStore } from '../stores/auth-store';
 import { AdminUsersPage } from '../pages/AdminUsersPage';
 import { AnnouncementEditPage } from '../pages/AnnouncementEditPage';
 import { AnnouncementsPage } from '../pages/AnnouncementsPage';
@@ -45,14 +45,15 @@ function getRequiredPermission(pathname: string): string | undefined {
 
 function ProtectedRoute({ children }: { children: React.ReactElement }) {
   const location = useLocation();
+  const { isAuthenticated, hasPermission } = useAuthStore();
 
-  if (!authStore.isAuthenticated()) {
+  if (!isAuthenticated()) {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   }
 
   // 路由级权限检查
   const requiredPermission = getRequiredPermission(location.pathname);
-  if (requiredPermission && !authStore.hasPermission(requiredPermission)) {
+  if (requiredPermission && !hasPermission(requiredPermission)) {
     return (
       <Result
         status="403"

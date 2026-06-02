@@ -14,7 +14,7 @@ import { newsService } from '../services/news-service';
 import { productService } from '../services/product-service';
 import { unwrapResponse, http } from '../services/http';
 import type { AdminUserListResult } from '../types/admin-user';
-import { authStore } from '../stores/auth-store';
+import { useAuthStore } from '../stores/auth-store';
 
 const quickLinks = [
   { title: '账号管理', description: '维护管理员与角色权限', route: '/account/admin-users', icon: <TeamOutlined />, color: '#1890ff', permission: 'admin-users:view' },
@@ -49,6 +49,7 @@ export function DashboardPage() {
   });
   const [recentActivities, setRecentActivities] = useState<RecentActivity[]>([]);
   const [loading, setLoading] = useState(false);
+  const { hasPermission } = useAuthStore();
 
   useEffect(() => {
     async function loadDashboardData() {
@@ -58,16 +59,16 @@ export function DashboardPage() {
         const stats: DashboardStats = { newsCount: 0, announcementCount: 0, productCount: 0, adminCount: 0 };
         const activities: RecentActivity[] = [];
 
-        if (authStore.hasPermission('news:view')) {
+        if (hasPermission('news:view')) {
           try { const r = await newsService.list({ pageSize: 1000 }); stats.newsCount = r.list.length; r.list.slice(0, 3).forEach((item) => activities.push({ id: `news-${item.id}`, type: 'news', title: item.title, status: item.status === 1 ? '已发布' : '草稿', createdAt: '最近更新' })); } catch { /* ignore */ }
         }
-        if (authStore.hasPermission('announcement:view')) {
+        if (hasPermission('announcement:view')) {
           try { const r = await announcementService.list({ pageSize: 1000 }); stats.announcementCount = r.list.length; r.list.slice(0, 3).forEach((item) => activities.push({ id: `ann-${item.id}`, type: 'announcement', title: item.title, status: item.status === 1 ? '已发布' : '草稿', createdAt: '最近更新' })); } catch { /* ignore */ }
         }
-        if (authStore.hasPermission('product:view')) {
+        if (hasPermission('product:view')) {
           try { const r = await productService.list({ pageSize: 1000 }); stats.productCount = r.list.length; r.list.slice(0, 2).forEach((item) => activities.push({ id: `prd-${item.id}`, type: 'product', title: item.name, status: item.status === 1 ? '已发布' : '草稿', createdAt: '最近更新' })); } catch { /* ignore */ }
         }
-        if (authStore.hasPermission('admin-users:view')) {
+        if (hasPermission('admin-users:view')) {
           try {
             const r = await http.get('/admin-users', { params: { pageSize: 1000 } } as Record<string, unknown>).then((res) => unwrapResponse<AdminUserListResult>(res));
             stats.adminCount = r.list.length;
@@ -127,7 +128,7 @@ export function DashboardPage() {
 
       {/* 统计卡片 — 仅显示有权限的模块 */}
       <Row gutter={[16, 16]}>
-        {authStore.hasPermission('news:view') && (
+        {hasPermission('news:view') && (
           <Col xs={24} sm={12} lg={6}>
             <Card hoverable>
               <Statistic
@@ -139,7 +140,7 @@ export function DashboardPage() {
             </Card>
           </Col>
         )}
-        {authStore.hasPermission('announcement:view') && (
+        {hasPermission('announcement:view') && (
           <Col xs={24} sm={12} lg={6}>
             <Card hoverable>
               <Statistic
@@ -151,7 +152,7 @@ export function DashboardPage() {
             </Card>
           </Col>
         )}
-        {authStore.hasPermission('product:view') && (
+        {hasPermission('product:view') && (
           <Col xs={24} sm={12} lg={6}>
             <Card hoverable>
               <Statistic
@@ -163,7 +164,7 @@ export function DashboardPage() {
             </Card>
           </Col>
         )}
-        {authStore.hasPermission('admin-users:view') && (
+        {hasPermission('admin-users:view') && (
           <Col xs={24} sm={12} lg={6}>
             <Card hoverable>
               <Statistic
@@ -179,7 +180,7 @@ export function DashboardPage() {
 
       {/* 快捷入口 — 仅显示有权限的模块 */}
       {(() => {
-        const visibleLinks = quickLinks.filter((item) => authStore.hasPermission(item.permission));
+        const visibleLinks = quickLinks.filter((item) => hasPermission(item.permission));
         if (visibleLinks.length === 0) return null;
         return (
           <div>

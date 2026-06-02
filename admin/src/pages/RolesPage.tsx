@@ -7,7 +7,7 @@ import { roleService } from '../services/role-service';
 import { CreateRolePayload, PermissionItem, RoleItem, UpdateRolePayload } from '../types/role';
 import { PERMISSION_GROUPS, getPermissionName } from '../config/permissions';
 import { useMessage } from '../hooks/useMessage';
-import { authStore } from '../stores/auth-store';
+import { useAuthStore } from '../stores/auth-store';
 
 export function RolesPage() {
   const [form] = Form.useForm<CreateRolePayload & UpdateRolePayload>();
@@ -19,6 +19,7 @@ export function RolesPage() {
   const [searchText, setSearchText] = useState('');
   const [filterStatus, setFilterStatus] = useState<number | undefined>(undefined);
   const message = useMessage();
+  const { hasPermission } = useAuthStore();
 
   const columns = useMemo(
     () => [
@@ -99,7 +100,7 @@ export function RolesPage() {
                 void loadData();
               }}
             >
-              <Button danger icon={<DeleteOutlined />} size="small" disabled={record.code === 'super-admin' || !authStore.hasPermission('roles:delete')}>
+              <Button danger icon={<DeleteOutlined />} size="small" disabled={record.code === 'super-admin' || !hasPermission('roles:delete')}>
                 删除
               </Button>
             </Popconfirm>

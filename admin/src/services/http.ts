@@ -1,6 +1,6 @@
 import axios, { type AxiosResponse } from 'axios';
 import { getMessageApi } from '../lib/message-holder';
-import { authStore } from '../stores/auth-store';
+import { useAuthStore } from '../stores/auth-store';
 import { ApiResponse } from '../types/api';
 
 const apiBaseUrl = import.meta.env.VITE_API_BASE_URL ?? '/api';
@@ -19,7 +19,7 @@ http.interceptors.response.use(
 
     // 401 由 session-expired 流程统一处理，不弹错误提示
     if (error.response?.status === 401) {
-      authStore.clearSession();
+      useAuthStore.getState().clearSession();
       window.dispatchEvent(new CustomEvent('auth:session-expired'));
     } else if (!silent) {
       const messageText = error.response?.data?.message ?? error.message ?? '请求失败';

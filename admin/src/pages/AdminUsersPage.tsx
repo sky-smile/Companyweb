@@ -7,7 +7,7 @@ import { http, unwrapResponse } from '../services/http';
 import { AdminUserItem, CreateAdminUserPayload, UpdateAdminUserPayload } from '../types/admin-user';
 import { RoleItem } from '../types/role';
 import { useMessage } from '../hooks/useMessage';
-import { authStore } from '../stores/auth-store';
+import { useAuthStore } from '../stores/auth-store';
 
 export function AdminUsersPage() {
   const [createForm] = Form.useForm<CreateAdminUserPayload>();
@@ -24,6 +24,7 @@ export function AdminUsersPage() {
   const [searchText, setSearchText] = useState('');
   const [filterRole, setFilterRole] = useState<string | undefined>(undefined);
   const message = useMessage();
+  const { hasPermission } = useAuthStore();
 
   const columns = useMemo(
     () => [
@@ -66,7 +67,7 @@ export function AdminUsersPage() {
             checked={record.status === 1}
             checkedChildren="启用"
             unCheckedChildren="禁用"
-            disabled={record.isSuperAdmin || !authStore.hasPermission('admin-users:status')}
+            disabled={record.isSuperAdmin || !hasPermission('admin-users:status')}
             onChange={async (checked) => {
               await adminUserService.updateStatus(record.id, checked ? 1 : 0);
               message.success('状态已更新');
@@ -84,7 +85,7 @@ export function AdminUsersPage() {
             <Button
               icon={<UserOutlined />}
               size="small"
-              disabled={record.isSuperAdmin || !authStore.hasPermission('admin-users:update')}
+              disabled={record.isSuperAdmin || !hasPermission('admin-users:update')}
               onClick={() => {
                 setEditingUser(record);
                 editForm.setFieldsValue({
@@ -103,7 +104,7 @@ export function AdminUsersPage() {
             <Button
               icon={<KeyOutlined />}
               size="small"
-              disabled={!authStore.hasPermission('admin-users:reset-password')}
+              disabled={!hasPermission('admin-users:reset-password')}
               onClick={() => {
                 setResetPasswordUser(record);
                 passwordForm.resetFields();
@@ -125,7 +126,7 @@ export function AdminUsersPage() {
                 danger
                 icon={<DeleteOutlined />}
                 size="small"
-                disabled={record.isSuperAdmin || !authStore.hasPermission('admin-users:delete')}
+                disabled={record.isSuperAdmin || !hasPermission('admin-users:delete')}
               >
                 删除
               </Button>
@@ -245,7 +246,7 @@ export function AdminUsersPage() {
               <Button
                 type="primary"
                 icon={<PlusOutlined />}
-                disabled={!authStore.hasPermission('admin-users:create')}
+                disabled={!hasPermission('admin-users:create')}
                 onClick={() => setCreateModalOpen(true)}
               >
                 新增管理员

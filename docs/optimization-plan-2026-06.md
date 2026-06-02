@@ -206,16 +206,30 @@
    - 导出 `useAuthStore` hook 供组件使用
    - 保留旧 `authStore` 对象向后兼容（标记 `@deprecated`）
 
-3. **迁移现有组件**（待后续优化）
-   - 组件逐步迁移到 `useAuthStore` hook
-   - 利用 Zustand 选择器减少不必要的重渲染
+3. ✅ **迁移现有组件**
+   - 所有组件已迁移到 `useAuthStore` hook
+   - 已迁移组件：
+     - `AdminLayout.tsx` - 主布局组件
+     - `DashboardPage.tsx` - 控制台页面
+     - `LoginPage.tsx` - 登录页面
+     - `ProfilePage.tsx` - 个人资料页面
+     - `SettingsPage.tsx` - 账号设置页面
+     - `NewsEditPage.tsx` - 新闻编辑页面
+     - `AnnouncementEditPage.tsx` - 公告编辑页面
+     - `ProductEditPage.tsx` - 产品编辑页面
+     - `RolesPage.tsx` - 角色管理页面
+     - `AdminUsersPage.tsx` - 管理员页面
+     - `MediaCenterPage.tsx` - 媒体中心页面
+     - `router/index.tsx` - 路由配置
+     - `services/http.ts` - HTTP 服务
+     - `components/common/AppBootstrap.tsx` - 应用引导组件
 
 **验收标准**：
 - [x] 认证状态使用 Zustand 管理
 - [x] 状态持久化正常工作
 - [x] 向后兼容旧 API
 - [x] TypeScript 编译通过
-- [ ] 组件逐步迁移到 useAuthStore hook（后续迭代）
+- [x] 组件逐步迁移到 useAuthStore hook
 
 **依赖关系**：依赖任务 2.1（CRUD 抽象）
 **风险评估**：低风险，向后兼容设计确保无破坏性变更

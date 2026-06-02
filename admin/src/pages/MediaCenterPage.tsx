@@ -36,7 +36,7 @@ import { uploadService } from '../services/upload-service';
 import { FolderSelector } from '../components/common';
 import { useMessage } from '../hooks/useMessage';
 import { getErrorMessage } from '../lib/error-utils';
-import { authStore } from '../stores/auth-store';
+import { useAuthStore } from '../stores/auth-store';
 
 const { Dragger } = Upload;
 
@@ -81,6 +81,7 @@ export function MediaCenterPage() {
   const [uploading, setUploading] = useState(false);
   const [uploadFolder, setUploadFolder] = useState('common');
   const message = useMessage();
+  const { hasPermission } = useAuthStore();
 
   useEffect(() => {
     loadFiles();
@@ -266,9 +267,9 @@ export function MediaCenterPage() {
             onConfirm={() => handleDelete(record.id)}
             okText="确定"
             cancelText="取消"
-            disabled={!authStore.hasPermission('upload:delete')}
+            disabled={!hasPermission('upload:delete')}
           >
-            <Button type="link" size="small" danger icon={<DeleteOutlined />} disabled={!authStore.hasPermission('upload:delete')}>
+            <Button type="link" size="small" danger icon={<DeleteOutlined />} disabled={!hasPermission('upload:delete')}>
               删除
             </Button>
           </Popconfirm>

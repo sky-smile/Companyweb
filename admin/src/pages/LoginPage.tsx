@@ -3,7 +3,7 @@ import { Alert, Button, Card, Checkbox, Form, Input, Space, Typography } from 'a
 import { LockOutlined, UserOutlined, SafetyOutlined } from '@ant-design/icons';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { authService } from '../services/auth-service';
-import { authStore } from '../stores/auth-store';
+import { useAuthStore } from '../stores/auth-store';
 import { LoginPayload } from '../types/auth';
 import { useMessage } from '../hooks/useMessage';
 import { getErrorMessage } from '../lib/error-utils';
@@ -20,6 +20,7 @@ export function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [form] = Form.useForm();
   const message = useMessage();
+  const { setProfile } = useAuthStore();
 
   const sessionExpired = (location.state as { sessionExpired?: boolean } | null)?.sessionExpired;
 
@@ -48,7 +49,7 @@ export function LoginPage() {
 
       const result = await authService.login(loginData);
       // token 由后端通过 httpOnly Cookie 自动设置，前端不再手动存储
-      authStore.setProfile(result.profile);
+      setProfile(result.profile);
       message.success(`欢迎回来，${result.profile.nickname || result.profile.username}`);
       navigate('/');
     } catch (error) {
