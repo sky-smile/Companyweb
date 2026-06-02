@@ -237,46 +237,7 @@
 **完成时间**：2026-06-02
 **提交记录**：`refactor(admin): 引入 Zustand 管理认证状态`
 
-2. **创建状态管理架构**（1小时）
-   ```typescript
-   // admin/src/stores/authStore.ts
-   import { create } from 'zustand';
-   
-   interface AuthState {
-     user: User | null;
-     token: string | null;
-     permissions: string[];
-     isAuthenticated: boolean;
-     login: (credentials: LoginCredentials) => Promise<void>;
-     logout: () => void;
-     hasPermission: (permission: string) => boolean;
-   }
-   
-   export const useAuthStore = create<AuthState>((set, get) => ({
-     // 状态和操作
-   }));
-   ```
-
-3. **迁移现有状态**（2小时）
-   - 迁移认证状态
-   - 迁移主题/配置状态
-   - 迁移全局 UI 状态
-   - 迁移数据缓存状态
-
-4. **优化性能**（30分钟）
-   - 使用选择器减少重渲染
-   - 实现状态持久化
-   - 添加开发工具支持
-
-**验收标准**：
-- [ ] 所有全局状态使用统一的状态管理
-- [ ] 组件重渲染次数减少 50% 以上
-- [ ] 状态变化可预测和可调试
-- [ ] 支持状态持久化
-- [ ] 开发工具正常工作
-
-**依赖关系**：依赖任务 2.1（CRUD 抽象）
-**风险评估**：中风险，需要全面回归测试
+---
 
 ---
 
