@@ -185,21 +185,43 @@
 
 ---
 
-### 任务 2.2：状态管理优化（NL-6）
+### 任务 2.2：状态管理优化（NL-6）✅
 
 **目标**：引入现代状态管理方案，提升应用性能和开发体验
 
 **当前状态**：
-- 使用 React Context + useReducer
-- 状态分散，缺乏统一管理
-- 性能优化空间有限
+- 使用 localStorage + 简单对象封装
+- 状态变化不可响应式，无法触发组件重渲染
+- 缺乏统一的状态管理
 
 **实施步骤**：
 
-1. **选择状态管理方案**（调研）
-   - **推荐**：Zustand（轻量级，TypeScript 友好）
-   - **备选**：TanStack Query（专注服务端状态）
-   - **备选**：Jotai（原子化状态）
+1. ✅ **引入 Zustand**
+   - 安装 `zustand` 依赖
+   - 配置 persist 中间件实现本地持久化
+
+2. ✅ **重构 authStore**
+   - 使用 Zustand `create` 创建响应式 store
+   - 使用 `persist` 中间件自动持久化到 localStorage
+   - 导出 `useAuthStore` hook 供组件使用
+   - 保留旧 `authStore` 对象向后兼容（标记 `@deprecated`）
+
+3. **迁移现有组件**（待后续优化）
+   - 组件逐步迁移到 `useAuthStore` hook
+   - 利用 Zustand 选择器减少不必要的重渲染
+
+**验收标准**：
+- [x] 认证状态使用 Zustand 管理
+- [x] 状态持久化正常工作
+- [x] 向后兼容旧 API
+- [x] TypeScript 编译通过
+- [ ] 组件逐步迁移到 useAuthStore hook（后续迭代）
+
+**依赖关系**：依赖任务 2.1（CRUD 抽象）
+**风险评估**：低风险，向后兼容设计确保无破坏性变更
+
+**完成时间**：2026-06-02
+**提交记录**：`refactor(admin): 引入 Zustand 管理认证状态`
 
 2. **创建状态管理架构**（1小时）
    ```typescript
