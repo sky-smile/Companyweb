@@ -1,5 +1,5 @@
 import { useParams } from 'react-router-dom';
-import { Card, Form, Input, Space } from 'antd';
+import { Card, Col, Form, Input, Row, Space } from 'antd';
 import { PublishStatus, RichTextEditor, StatusSwitch } from '../components/common';
 import { announcementService } from '../services/announcement-service';
 import { CreateAnnouncementPayload } from '../types/announcement';
@@ -44,47 +44,53 @@ export function AnnouncementEditPage() {
       loading={loading}
       submitText={isEdit ? '保存修改' : '创建公告'}
     >
-      <Card>
-        <Form
-          form={form}
-          layout="vertical"
-          onFinish={handleSubmit}
-          initialValues={{ status: 0, isTop: 0 }}
-        >
-          <Form.Item label="标题" name="title" rules={[{ required: true, message: '请输入标题' }]}>
+      <Form
+        form={form}
+        layout="vertical"
+        onFinish={handleSubmit}
+        initialValues={{ status: 0, isTop: 0 }}
+      >
+        {/* 顶部：基础信息 */}
+        <Card>
+          <Form.Item label="标题" name="title" rules={[{ required: true, message: '请输入标题' }]} style={{ marginBottom: 16 }}>
             <Input placeholder="公告标题" size="large" />
           </Form.Item>
-
-          <Form.Item label="摘要" name="summary">
-            <Input.TextArea rows={3} placeholder="公告简要摘要（可选）" />
+          <Form.Item label="摘要" name="summary" style={{ marginBottom: 16 }}>
+            <Input.TextArea rows={2} placeholder="公告简要摘要（可选）" autoSize={{ minRows: 2, maxRows: 4 }} />
           </Form.Item>
+        </Card>
 
-          <Form.Item label="正文" name="content" rules={[{ required: true, message: '请输入正文内容' }]}>
-            <RichTextEditor height={500} placeholder="请输入公告正文..." />
+        {/* 中间：正文编辑器（全宽） */}
+        <Card style={{ marginTop: 16 }}>
+          <Form.Item label="正文" name="content" rules={[{ required: true, message: '请输入正文内容' }]} style={{ marginBottom: 0 }}>
+            <RichTextEditor height={550} placeholder="请输入公告正文..." />
           </Form.Item>
+        </Card>
 
-          <Card title="发布设置" size="small" style={{ marginTop: 24 }}>
-            <Space size={24}>
-              <Form.Item
-                label="状态"
-                name="status"
-                valuePropName="value"
-                getValueFromEvent={(checked: boolean) => (checked ? 1 : 0)}
-              >
-                <PublishStatus canPublish={hasPermission('announcement:publish')} />
-              </Form.Item>
+        {/* 底部：发布设置 */}
+        <Card title="发布设置" size="small" style={{ marginTop: 16 }}>
+          <Space size={24}>
+            <Form.Item
+              label="状态"
+              name="status"
+              valuePropName="value"
+              getValueFromEvent={(checked: boolean) => (checked ? 1 : 0)}
+              style={{ marginBottom: 0 }}
+            >
+              <PublishStatus canPublish={hasPermission('announcement:publish')} />
+            </Form.Item>
 
-              <Form.Item
-                label="置顶"
-                name="isTop"
-                getValueFromEvent={(checked: boolean) => (checked ? 1 : 0)}
-              >
-                <StatusSwitch checkedLabel="置顶" uncheckedLabel="普通" />
-              </Form.Item>
-            </Space>
-          </Card>
-        </Form>
-      </Card>
+            <Form.Item
+              label="置顶"
+              name="isTop"
+              getValueFromEvent={(checked: boolean) => (checked ? 1 : 0)}
+              style={{ marginBottom: 0 }}
+            >
+              <StatusSwitch checkedLabel="置顶" uncheckedLabel="普通" />
+            </Form.Item>
+          </Space>
+        </Card>
+      </Form>
     </EditPageLayout>
   );
 }

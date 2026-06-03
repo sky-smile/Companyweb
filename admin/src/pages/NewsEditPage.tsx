@@ -51,87 +51,89 @@ export function NewsEditPage() {
       loading={loading}
       submitText={isEdit ? '保存修改' : '创建新闻'}
     >
-      <Card>
-        <Form
-          form={form}
-          layout="vertical"
-          onFinish={handleSubmit}
-          initialValues={{ status: 0, isTop: 0 }}
-        >
-          <Row gutter={32}>
-            {/* 左侧：主要编辑区域 */}
-            <Col xs={24} lg={16}>
-              <Form.Item label="标题" name="title" rules={[{ required: true, message: '请输入标题' }]}>
-                <Input placeholder="新闻标题" size="large" />
-              </Form.Item>
-
-              <Row gutter={16}>
-                <Col xs={24} sm={12}>
-                  <Form.Item label="分类" name="categoryId" rules={[{ required: true, message: '请选择分类' }]}>
-                    <Select
-                      placeholder="选择分类"
-                      size="large"
-                      options={categories.map((item) => ({ label: item.name, value: item.id }))}
-                    />
-                  </Form.Item>
-                </Col>
-                <Col xs={24} sm={12}>
-                  <Form.Item label="Slug" name="slug" rules={[{ required: true, message: '请输入 slug' }]}>
-                    <Input placeholder="如：news-2024-01-01" size="large" />
-                  </Form.Item>
-                </Col>
-              </Row>
-
-              <Form.Item label="摘要" name="summary">
-                <Input.TextArea rows={3} placeholder="新闻简要摘要（可选）" />
-              </Form.Item>
-
-              <Form.Item label="正文" name="content" rules={[{ required: true, message: '请输入正文内容' }]}>
-                <RichTextEditor height={450} placeholder="请输入新闻正文..." />
+      <Form
+        form={form}
+        layout="vertical"
+        onFinish={handleSubmit}
+        initialValues={{ status: 0, isTop: 0 }}
+      >
+        {/* 顶部：基础信息（紧凑排列） */}
+        <Card>
+          <Form.Item label="标题" name="title" rules={[{ required: true, message: '请输入标题' }]} style={{ marginBottom: 16 }}>
+            <Input placeholder="新闻标题" size="large" />
+          </Form.Item>
+          <Form.Item label="摘要" name="summary" style={{ marginBottom: 16 }}>
+            <Input.TextArea rows={2} placeholder="新闻简要摘要（可选）" autoSize={{ minRows: 2, maxRows: 4 }} />
+          </Form.Item>
+          <Row gutter={16}>
+            <Col xs={24} sm={12} md={8}>
+              <Form.Item label="分类" name="categoryId" rules={[{ required: true, message: '请选择分类' }]} style={{ marginBottom: 0 }}>
+                <Select
+                  placeholder="选择分类"
+                  size="large"
+                  options={categories.map((item) => ({ label: item.name, value: item.id }))}
+                />
               </Form.Item>
             </Col>
-
-            {/* 右侧：设置区域 */}
-            <Col xs={24} lg={8}>
-              <Card title="发布设置" size="small" style={{ marginBottom: 16 }}>
-                <Space orientation="vertical" size={16} style={{ width: '100%' }}>
-                  <Form.Item
-                    label="状态"
-                    name="status"
-                    valuePropName="value"
-                    getValueFromEvent={(checked: boolean) => (checked ? 1 : 0)}
-                  >
-                    <PublishStatus canPublish={hasPermission('news:publish')} />
-                  </Form.Item>
-
-                  <Form.Item
-                    label="置顶"
-                    name="isTop"
-                    getValueFromEvent={(checked: boolean) => (checked ? 1 : 0)}
-                  >
-                    <StatusSwitch checkedLabel="置顶" uncheckedLabel="普通" />
-                  </Form.Item>
-                </Space>
-              </Card>
-
-              <Card title="封面图片" size="small">
-                <Form.Item label="从媒体库选择" name="coverImage">
-                  <MediaPicker folder="news" />
-                </Form.Item>
-
-                <Form.Item label="或上传新图片">
-                  <ImageUpload
-                    mode="single"
-                    folder="news"
-                    accept="image/*"
-                    onChange={(url) => form.setFieldValue('coverImage', url)}
-                  />
-                </Form.Item>
-              </Card>
+            <Col xs={24} sm={12} md={8}>
+              <Form.Item label="Slug" name="slug" rules={[{ required: true, message: '请输入 slug' }]} style={{ marginBottom: 0 }}>
+                <Input placeholder="如：news-2024-01-01" size="large" />
+              </Form.Item>
             </Col>
           </Row>
-        </Form>
-      </Card>
+        </Card>
+
+        {/* 中间：正文编辑器（全宽） */}
+        <Card style={{ marginTop: 16 }}>
+          <Form.Item label="正文" name="content" rules={[{ required: true, message: '请输入正文内容' }]} style={{ marginBottom: 0 }}>
+            <RichTextEditor height={550} placeholder="请输入新闻正文..." />
+          </Form.Item>
+        </Card>
+
+        {/* 底部：发布设置与封面（并排） */}
+        <Row gutter={16} style={{ marginTop: 16 }}>
+          <Col xs={24} lg={12}>
+            <Card title="发布设置" size="small" style={{ marginBottom: 16 }}>
+              <Space size={24}>
+                <Form.Item
+                  label="状态"
+                  name="status"
+                  valuePropName="value"
+                  getValueFromEvent={(checked: boolean) => (checked ? 1 : 0)}
+                  style={{ marginBottom: 0 }}
+                >
+                  <PublishStatus canPublish={hasPermission('news:publish')} />
+                </Form.Item>
+
+                <Form.Item
+                  label="置顶"
+                  name="isTop"
+                  getValueFromEvent={(checked: boolean) => (checked ? 1 : 0)}
+                  style={{ marginBottom: 0 }}
+                >
+                  <StatusSwitch checkedLabel="置顶" uncheckedLabel="普通" />
+                </Form.Item>
+              </Space>
+            </Card>
+          </Col>
+          <Col xs={24} lg={12}>
+            <Card title="封面图片" size="small">
+              <Form.Item label="从媒体库选择" name="coverImage">
+                <MediaPicker folder="news" />
+              </Form.Item>
+
+              <Form.Item label="或上传新图片" style={{ marginBottom: 0 }}>
+                <ImageUpload
+                  mode="single"
+                  folder="news"
+                  accept="image/*"
+                  onChange={(url) => form.setFieldValue('coverImage', url)}
+                />
+              </Form.Item>
+            </Card>
+          </Col>
+        </Row>
+      </Form>
     </EditPageLayout>
   );
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button, Image, Input, Space, Upload } from 'antd';
 import { DeleteOutlined, InboxOutlined, PlusOutlined, UploadOutlined } from '@ant-design/icons';
 import { uploadService } from '../../services/upload-service';
@@ -43,6 +43,7 @@ export function ImageUpload({
   className,
 }: ImageUploadProps) {
   const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const message = useMessage();
 
   // 多图模式状态
@@ -221,22 +222,26 @@ export function ImageUpload({
           placeholder="可手动输入或上传后自动回填"
           disabled={disabled}
         />
-        <label>
-          <input
-            type="file"
-            accept={accept}
-            style={{ display: 'none' }}
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) handleUpload(file);
-              e.target.value = '';
-            }}
-            disabled={disabled || uploading}
-          />
-          <Button icon={<UploadOutlined />} loading={uploading} disabled={disabled}>
-            {buttonText}
-          </Button>
-        </label>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept={accept}
+          style={{ display: 'none' }}
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) handleUpload(file);
+            e.target.value = '';
+          }}
+          disabled={disabled || uploading}
+        />
+        <Button
+          icon={<UploadOutlined />}
+          loading={uploading}
+          disabled={disabled}
+          onClick={() => fileInputRef.current?.click()}
+        >
+          {buttonText}
+        </Button>
       </Space.Compact>
     );
   }

@@ -716,6 +716,7 @@
   padding: 22px 28px;
   border-radius: 0 12px 12px 0;
   border-left: 4px solid var(--brand);
+  white-space: pre-line;
 }
 
 .detailSummaryAccent {
@@ -753,10 +754,11 @@
 }
 
 .detailBody :global(img) {
-  max-width: 100%;
+  max-width: 720px;
+  width: 100%;
   height: auto;
   border-radius: 12px;
-  margin: 28px 0;
+  margin: 28px auto;
   display: block;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
 }
@@ -1150,7 +1152,8 @@
   }
 
   .detailBody :global(img) {
-    margin: 20px 0;
+    max-width: 100%;
+    margin: 20px auto;
   }
 
   .detailParamsTitle {

@@ -47,7 +47,7 @@ function ProtectedRoute({ children }: { children: React.ReactElement }) {
   const location = useLocation();
   const { isAuthenticated, hasPermission } = useAuthStore();
 
-  if (!isAuthenticated()) {
+  if (!isAuthenticated) {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   }
 

@@ -69,49 +69,53 @@ export function ProductEditPage() {
       loading={loading}
       submitText={isEdit ? '保存修改' : '创建产品'}
     >
-      <Card>
-        <Form
-          form={form}
-          layout="vertical"
-          onFinish={handleFormSubmit}
-          initialValues={{ status: 0, sort: 0 }}
-        >
-          <Row gutter={32}>
-            {/* 左侧：主要编辑区域 */}
-            <Col xs={24} lg={16}>
-              <Form.Item label="产品名称" name="name" rules={[{ required: true, message: '请输入产品名称' }]}>
-                <Input placeholder="产品名称" size="large" />
+      <Form
+        form={form}
+        layout="vertical"
+        onFinish={handleFormSubmit}
+        initialValues={{ status: 0, sort: 0 }}
+      >
+        {/* 顶部：基础信息（紧凑排列） */}
+        <Card>
+          <Form.Item label="产品名称" name="name" rules={[{ required: true, message: '请输入产品名称' }]} style={{ marginBottom: 16 }}>
+            <Input placeholder="产品名称" size="large" />
+          </Form.Item>
+          <Form.Item label="摘要" name="summary" style={{ marginBottom: 16 }}>
+            <Input.TextArea rows={2} placeholder="产品简要摘要（可选）" autoSize={{ minRows: 2, maxRows: 4 }} />
+          </Form.Item>
+          <Row gutter={16}>
+            <Col xs={24} sm={12} md={8}>
+              <Form.Item label="分类" name="categoryId" rules={[{ required: true, message: '请选择分类' }]} style={{ marginBottom: 0 }}>
+                <Select
+                  placeholder="选择产品分类"
+                  size="large"
+                  options={categories.map((item) => ({ label: item.name, value: item.id }))}
+                />
               </Form.Item>
-
-              <Row gutter={16}>
-                <Col xs={24} sm={12}>
-                  <Form.Item label="分类" name="categoryId" rules={[{ required: true, message: '请选择分类' }]}>
-                    <Select
-                      placeholder="选择产品分类"
-                      size="large"
-                      options={categories.map((item) => ({ label: item.name, value: item.id }))}
-                    />
-                  </Form.Item>
-                </Col>
-                <Col xs={24} sm={12}>
-                  <Form.Item label="Slug" name="slug" rules={[{ required: true, message: '请输入 slug' }]}>
-                    <Input placeholder="如：product-a12" size="large" />
-                  </Form.Item>
-                </Col>
-              </Row>
-
-              <Form.Item label="摘要" name="summary">
-                <Input.TextArea rows={3} placeholder="产品简要摘要（可选）" />
+            </Col>
+            <Col xs={24} sm={12} md={8}>
+              <Form.Item label="Slug" name="slug" rules={[{ required: true, message: '请输入 slug' }]} style={{ marginBottom: 0 }}>
+                <Input placeholder="如：product-a12" size="large" />
               </Form.Item>
+            </Col>
+          </Row>
+        </Card>
 
-              <Form.Item label="详细描述" name="content">
-                <RichTextEditor height={400} placeholder="请输入产品详细描述..." />
-              </Form.Item>
+        {/* 中间：正文编辑器（全宽） */}
+        <Card style={{ marginTop: 16 }}>
+          <Form.Item label="详细描述" name="content" style={{ marginBottom: 0 }}>
+            <RichTextEditor height={550} placeholder="请输入产品详细描述..." />
+          </Form.Item>
+        </Card>
 
+        {/* 底部：左侧（参数+发布设置） 右侧（图片） */}
+        <Row gutter={16} style={{ marginTop: 16 }}>
+          <Col xs={24} lg={14}>
+            <Card title="产品参数" size="small" style={{ marginBottom: 16 }}>
               <Form.Item
-                label="产品参数"
                 name="parametersJson"
                 tooltip="添加产品的技术参数，如纯度、包装规格、存储条件等"
+                style={{ marginBottom: 0 }}
               >
                 <ProductParametersEditor
                   value={parameters}
@@ -119,40 +123,38 @@ export function ProductEditPage() {
                   placeholder={{ key: '参数名称', value: '参数值' }}
                 />
               </Form.Item>
-            </Col>
-
-            {/* 右侧：设置区域 */}
-            <Col xs={24} lg={8}>
-              <Card title="发布设置" size="small" style={{ marginBottom: 16 }}>
-                <Space orientation="vertical" size={16} style={{ width: '100%' }}>
-                  <Form.Item
-                    label="状态"
-                    name="status"
-                    valuePropName="value"
-                    getValueFromEvent={(checked: boolean) => (checked ? 1 : 0)}
-                  >
-                    <PublishStatus canPublish={hasPermission('product:publish')} />
-                  </Form.Item>
-
-                  <Form.Item label="排序" name="sort">
-                    <SortInput />
-                  </Form.Item>
-                </Space>
-              </Card>
-
-              <Card title="产品图片" size="small">
-                <Form.Item label="产品图片（最多5张）" name="imagesJson">
-                  <ImageUpload mode="multi" folder="products" accept="image/*" maxCount={5} />
+            </Card>
+            <Card title="发布设置" size="small">
+              <Space size={24}>
+                <Form.Item
+                  label="状态"
+                  name="status"
+                  valuePropName="value"
+                  getValueFromEvent={(checked: boolean) => (checked ? 1 : 0)}
+                  style={{ marginBottom: 0 }}
+                >
+                  <PublishStatus canPublish={hasPermission('product:publish')} />
                 </Form.Item>
 
-                <Form.Item label="从媒体库选择">
-                  <MediaPicker folder="products" />
+                <Form.Item label="排序" name="sort" style={{ marginBottom: 0 }}>
+                  <SortInput />
                 </Form.Item>
-              </Card>
-            </Col>
-          </Row>
-        </Form>
-      </Card>
+              </Space>
+            </Card>
+          </Col>
+          <Col xs={24} lg={10}>
+            <Card title="产品图片" size="small">
+              <Form.Item label="产品图片（最多5张）" name="imagesJson">
+                <ImageUpload mode="multi" folder="products" accept="image/*" maxCount={5} />
+              </Form.Item>
+
+              <Form.Item label="从媒体库选择" style={{ marginBottom: 0 }}>
+                <MediaPicker folder="products" />
+              </Form.Item>
+            </Card>
+          </Col>
+        </Row>
+      </Form>
     </EditPageLayout>
   );
 }
