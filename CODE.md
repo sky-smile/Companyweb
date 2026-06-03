@@ -19,9 +19,9 @@
 ### 启动所有服务
 
 ```bash
-scripts\start-all.bat        # 一键启动：数据库 + 后端 + 管理后台 + 官网
-scripts\start-database.bat   # 仅启动数据库
-scripts\stop-all.bat         # 停止所有服务
+bash scripts/start-all.sh        # 一键启动：数据库 + 后端 + 管理后台 + 官网
+bash scripts/start-database.sh   # 仅启动数据库
+bash scripts/stop-all.sh         # 停止所有服务
 ```
 
 ### 单独启动服务
@@ -176,7 +176,7 @@ cd frontend && pnpm run lint
 
 ### 状态管理
 
-不使用 Redux/Zustand。简单的 `authStore` 对象模式：
+使用 Zustand 5.x 管理全局状态，通过 `persist` 中间件持久化到 localStorage。详见 [状态管理架构文档](./docs/state-management-architecture.md)。
 
 ```typescript
 // 权限检查
@@ -224,7 +224,7 @@ Axios 封装，包含：
 
 | 组件 | 说明 |
 |------|------|
-| `RichTextEditor` | wangEditor 5.x 集成 |
+| `RichTextEditor` | Tiptap 富文本编辑器（表格、图片、链接等） |
 | `EnhancedUploadField` | 图片预览、拖拽上传、文件大小验证、删除 |
 | `StatusSwitch` | 状态切换开关 |
 | `PublishStatus` | 发布状态下拉选择 |
@@ -374,5 +374,5 @@ main              # 主分支 (生产环境)
 
 ---
 
-**最后更新**: 2026-04-13
-**版本**: v2.0.0
+**最后更新**: 2026-06-03
+**版本**: v2.1.0

@@ -69,14 +69,10 @@ JWT_REFRESH_SECRET=your_refresh_secret
 
 ```bash
 # 1. 启动数据库
-scripts\start-database.bat
+bash scripts/start-database.sh
 
-# 2. 创建数据库（首次）
-mysql -u root -p
-CREATE DATABASE company_web CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
-# 3. 运行迁移和种子（一键完成）
-scripts\migrate-and-seed.bat
+# 2. 运行迁移和种子（一键完成）
+bash scripts/migrate-and-seed.sh
 ```
 
 > 💡 更多数据库管理命令请查看 [docs/DATABASE_MIGRATION.md](./docs/DATABASE_MIGRATION.md)
@@ -86,7 +82,7 @@ scripts\migrate-and-seed.bat
 **一键启动（推荐）：**
 
 ```bash
-scripts\start-all.bat
+bash scripts/start-all.sh
 ```
 
 **手动启动：**
@@ -118,7 +114,7 @@ cd frontend && pnpm run dev
 ### 停止服务
 
 ```bash
-scripts\stop-all.bat
+bash scripts/stop-all.sh
 ```
 
 ## 📖 功能模块
@@ -204,22 +200,16 @@ scripts\stop-all.bat
 
 | 文档 | 说明 |
 |------|------|
+| [部署指南](./DEPLOYMENT.md) | Docker Compose 生产环境部署 |
 | [数据库迁移指南](./docs/DATABASE_MIGRATION.md) | 数据库迁移、种子脚本、常见问题 |
 | [API 接口文档](./docs/api-overview.md) | 所有后端 API 接口说明 |
 | [数据库设计](./docs/db-design.md) | 表结构和字段定义 |
-| [站点地图](./docs/site-map.md) | 官网页面路由结构 |
-| [部署指南](./docs/deployment.md) | 生产环境部署文档 |
+| [状态管理架构](./docs/state-management-architecture.md) | Zustand 状态管理设计 |
 | [后台管理优化记录](./docs/admin-changelog.md) | 后台管理系统优化历史 |
 
 ## 🚢 部署指南
 
-生产环境部署请参考 [docs/deployment.md](./docs/deployment.md)，包含：
-
-- Nginx 配置
-- PM2 进程管理
-- 数据库备份策略
-- SSL 证书配置
-- CDN 集成
+生产环境部署请参考 [DEPLOYMENT.md](./DEPLOYMENT.md)，使用 Docker Compose 一键部署。
 
 ## 🤝 贡献指南
 
