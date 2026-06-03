@@ -355,6 +355,9 @@ export function SiteFooter({
 
         .contact-text {
           flex: 1;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
 
         /* 底部版权区 */
