@@ -323,10 +323,65 @@ function CopyrightTab({ getSettingValue, setSettingValue, handleSave, saving }: 
           />
         </Space>
 
+        {/* ICP 备案号 */}
+        <Space orientation="vertical" size={8} style={{ width: '100%' }}>
+          <Typography.Text strong>ICP 备案号</Typography.Text>
+          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+            工业和信息化部备案号，显示在页脚底部
+          </Typography.Text>
+          <Input
+            value={getSettingValue('icpNumber')}
+            onChange={(e) => setSettingValue('icpNumber', e.target.value)}
+            placeholder="例如：甘ICP备2024000000号"
+            style={{ maxWidth: 400 }}
+          />
+        </Space>
+
+        {/* 公安备案号 */}
+        <Space orientation="vertical" size={8} style={{ width: '100%' }}>
+          <Typography.Text strong>公安备案号</Typography.Text>
+          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+            公安机关备案号，显示在页脚底部并链接到全国互联网安全管理服务平台
+          </Typography.Text>
+          <Input
+            value={getSettingValue('publicSecurityNumber')}
+            onChange={(e) => setSettingValue('publicSecurityNumber', e.target.value)}
+            placeholder="例如：甘公网安备62040202000514号"
+            style={{ maxWidth: 400 }}
+          />
+        </Space>
+
+        {/* 公安备案链接 */}
+        <Space orientation="vertical" size={8} style={{ width: '100%' }}>
+          <Typography.Text strong>公安备案链接</Typography.Text>
+          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+            公安备案查询链接，点击备案号时跳转的地址
+          </Typography.Text>
+          <Input
+            value={getSettingValue('publicSecurityUrl')}
+            onChange={(e) => setSettingValue('publicSecurityUrl', e.target.value)}
+            placeholder="例如：https://beian.mps.gov.cn/#/query/webSearch?code=62040202000514"
+            style={{ maxWidth: 600 }}
+          />
+        </Space>
+
+        {/* 备案图标 */}
+        <Space orientation="vertical" size={8} style={{ width: '100%' }}>
+          <Typography.Text strong>备案图标</Typography.Text>
+          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+            显示在公安备案号前方的图标，建议使用 PNG 格式，尺寸约 20x20px。如不上传则使用默认盾牌图标。
+          </Typography.Text>
+          <MediaPicker
+            value={getSettingValue('beianIcon')}
+            onChange={(url) => setSettingValue('beianIcon', url)}
+            folder="logos"
+          />
+        </Space>
+
         {/* 提示信息 */}
         <div style={{ padding: '12px 16px', background: '#f0f5ff', borderRadius: 6, border: '1px solid #d4e3fc' }}>
           <Typography.Text type="secondary" style={{ fontSize: 13 }}>
-            💡 提示：如不设置，将默认显示 "© 当前年份 公司名称. All rights reserved."
+            💡 提示：如不设置版权信息，将默认显示 "© 当前年份 公司名称. All rights reserved."。备案号设置后会在页脚底部显示对应的备案图标和链接。
           </Typography.Text>
         </div>
       </Space>

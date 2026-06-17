@@ -13,6 +13,7 @@ import { AddTokenVersionToAdminUsers1775909200000 } from './migrations/177590920
 import { FixMediaFilesUploadedByFk1775909200001 } from './migrations/1775909200001-fix-media-files-uploaded-by-fk';
 import { FixMediaFilesPublicUrls1776800000000 } from './migrations/1776800000000-fix-media-files-public-urls';
 import { AddAccountLockoutToAdminUsers1777000000000 } from './migrations/1777000000000-add-account-lockout-to-admin-users';
+import { AddBeianSettings1718000000000 } from './migrations/1718000000000-add-beian-settings';
 
 const config = appConfig();
 
@@ -35,6 +36,7 @@ const AppDataSource = new DataSource({
     FixMediaFilesUploadedByFk1775909200001,
     FixMediaFilesPublicUrls1776800000000,
     AddAccountLockoutToAdminUsers1777000000000,
+    AddBeianSettings1718000000000,
   ],
   synchronize: false,
   logging: config.database.logging,

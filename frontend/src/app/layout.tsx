@@ -31,6 +31,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   let contactEmail = '';
   let contactAddress = '';
   let copyrightText = '';
+  let icpNumber = '';
+  let publicSecurityNumber = '';
+  let publicSecurityUrl = '';
+  let beianIcon = '';
   try {
     const settings = await publicService.getHome();
     siteName = settings.settings.find(s => s.settingKey === 'siteName')?.settingValue || '';
@@ -39,6 +43,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     contactEmail = settings.settings.find(s => s.settingKey === 'contactEmail')?.settingValue || '';
     contactAddress = settings.settings.find(s => s.settingKey === 'contactAddress')?.settingValue || '';
     copyrightText = settings.settings.find(s => s.settingKey === 'copyrightText')?.settingValue || '';
+    icpNumber = settings.settings.find(s => s.settingKey === 'icpNumber')?.settingValue || '';
+    publicSecurityNumber = settings.settings.find(s => s.settingKey === 'publicSecurityNumber')?.settingValue || '';
+    publicSecurityUrl = settings.settings.find(s => s.settingKey === 'publicSecurityUrl')?.settingValue || '';
+    beianIcon = settings.settings.find(s => s.settingKey === 'beianIcon')?.settingValue || '';
   } catch (error) {
     console.error('Failed to load site settings:', error);
   }
@@ -55,6 +63,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           contactEmail={contactEmail}
           contactAddress={contactAddress}
           copyrightText={copyrightText}
+          icpNumber={icpNumber}
+          publicSecurityNumber={publicSecurityNumber}
+          publicSecurityUrl={publicSecurityUrl}
+          beianIcon={beianIcon}
         />
         <BackToTop />
 

@@ -10,6 +10,10 @@ interface SiteFooterProps {
   contactEmail?: string;
   contactAddress?: string;
   copyrightText?: string;
+  icpNumber?: string;
+  publicSecurityNumber?: string;
+  publicSecurityUrl?: string;
+  beianIcon?: string;
 }
 
 interface FooterLink {
@@ -53,6 +57,10 @@ export function SiteFooter({
   contactEmail,
   contactAddress,
   copyrightText,
+  icpNumber,
+  publicSecurityNumber,
+  publicSecurityUrl,
+  beianIcon,
 }: SiteFooterProps) {
   const currentYear = new Date().getFullYear();
   const copyright = copyrightText || (siteName ? `© ${currentYear} ${siteName}. All rights reserved.` : `© ${currentYear}. All rights reserved.`);
@@ -138,6 +146,37 @@ export function SiteFooter({
       {/* 底部版权区 */}
       <div className="footer-bottom">
         <div className="site-shell footer-bottom-inner">
+          {/* 备案信息 */}
+          {(icpNumber || publicSecurityNumber) && (
+            <div className="beian-info">
+              {publicSecurityNumber && (
+                <a
+                  href={publicSecurityUrl || '#'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="beian-link beian-police"
+                >
+                  {beianIcon ? (
+                    <img src={beianIcon} alt="备案" className="beian-police-icon" />
+                  ) : (
+                    <svg className="beian-police-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z" fill="#4096ff"/>
+                      <path d="M12 4.5L6 6.75v4.84c0 4.08 2.72 7.87 6 8.81 3.28-.94 6-4.73 6-8.81V6.75L12 4.5z" fill="#bae0ff"/>
+                      <path d="M12 7l-3.5 1.5v3c0 2.5 1.5 4.8 3.5 5.5 2-.7 3.5-3 3.5-5.5v-3L12 7z" fill="#4096ff"/>
+                      <path d="M12 9.5l-1.75.75v1.5c0 1.25.75 2.4 1.75 2.75 1-.35 1.75-1.5 1.75-2.75v-1.5L12 9.5z" fill="#fff"/>
+                    </svg>
+                  )}
+                  {publicSecurityNumber}
+                </a>
+              )}
+              {publicSecurityNumber && icpNumber && <span className="beian-divider">|</span>}
+              {icpNumber && (
+                <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" className="beian-link">
+                  {icpNumber}
+                </a>
+              )}
+            </div>
+          )}
           <p className="copyright">{copyright}</p>
         </div>
       </div>
@@ -367,10 +406,12 @@ export function SiteFooter({
         }
 
         .footer-bottom-inner {
-          padding: 24px 0;
+          padding: 20px 0;
           display: flex;
+          flex-direction: column;
           justify-content: center;
           align-items: center;
+          gap: 8px;
         }
 
         .copyright {
@@ -379,6 +420,47 @@ export function SiteFooter({
           margin: 0;
           text-align: center;
           letter-spacing: 0.02em;
+        }
+
+        /* 备案信息 */
+        .beian-info {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          gap: 12px;
+          flex-wrap: wrap;
+        }
+
+        .beian-link {
+          font-size: 12px;
+          color: #94a3b8;
+          text-decoration: none;
+          transition: color 0.25s ease;
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+        }
+
+        .beian-link:hover {
+          color: #3b82f6;
+        }
+
+        .beian-divider {
+          font-size: 12px;
+          color: #cbd5e1;
+        }
+
+        .beian-police {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+        }
+
+        .beian-police-icon {
+          display: inline-block;
+          width: 16px;
+          height: 16px;
+          flex-shrink: 0;
         }
 
         /* 响应式适配 */
@@ -437,7 +519,7 @@ export function SiteFooter({
           }
 
           .footer-bottom-inner {
-            padding: 20px 0;
+            padding: 16px 0;
           }
 
           .copyright {
