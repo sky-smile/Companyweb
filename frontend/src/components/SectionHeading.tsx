@@ -4,9 +4,10 @@ interface SectionHeadingProps {
   eyebrow: string;
   title: string;
   description: string;
+  descriptionAlign?: 'left' | 'center';
 }
 
-export function SectionHeading({ eyebrow, title, description }: SectionHeadingProps) {
+export function SectionHeading({ eyebrow, title, description, descriptionAlign = 'left' }: SectionHeadingProps) {
   return (
     <div style={{ display: 'grid', gap: 12, marginBottom: 28, justifyItems: 'center', textAlign: 'center' }}>
       <div style={{
@@ -22,7 +23,7 @@ export function SectionHeading({ eyebrow, title, description }: SectionHeadingPr
       <RichContent
         content={description}
         className="section-copy"
-        style={{ margin: '0 auto', textAlign: 'left' }}
+        style={{ margin: '0 auto', textAlign: descriptionAlign }}
       />
     </div>
   );

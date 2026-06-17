@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { HeroBanner } from '@/components/HeroBanner';
 import { SectionHeading } from '@/components/SectionHeading';
+import { RichContent } from '@/components/RichContent';
 import { buildMetadata, pickDescription } from '@/lib/seo';
 import { publicService } from '@/services/public-service';
 
@@ -46,145 +47,104 @@ export default async function HomePage() {
       <HeroBanner banners={home.banners} />
 
       {/* 关于我们 */}
-      <section className="about-section animate-fade-in-up delay-100" style={{ 
-        padding: '80px 0',
-        background: 'var(--surface)',
-      }}>
-        <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 24px' }}>
-          <SectionHeading 
-            eyebrow="About Us" 
-            title={home.page.title || '专注品质，驱动未来'} 
-            description={home.page.content || '我们致力于以创新技术和卓越品质，为客户创造可持续的价值，成为行业值得信赖的合作伙伴。'} 
-          />
+      <section className="about-section animate-fade-in-up delay-100">
+        <div className="site-shell about-shell">
+          {/* 标题区域 */}
+          <div className="about-header">
+            <div className="about-eyebrow">About Us</div>
+            <h2 className="about-title">关于我们</h2>
+            <p className="about-subtitle">以技术创新和品质坚守，为客户创造超越期望的价值</p>
+          </div>
+
+          {/* 企业简介 */}
+          <div className="about-intro">
+            <RichContent
+              content={home.page.content || '我们致力于以创新技术和卓越品质，为客户创造可持续的价值，成为行业值得信赖的合作伙伴。'}
+              className="section-copy"
+            />
+          </div>
 
           {/* 使命 · 愿景 · 价值观 */}
-          <div className="about-pillars" style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-            gap: 24,
-            marginTop: 40,
-          }}>
-            <div className="about-pillar" style={{
-              padding: '36px 32px',
-              borderRadius: 16,
-              background: 'linear-gradient(135deg, #f0f7ff 0%, #ffffff 100%)',
-              border: '1px solid rgba(37, 99, 235, 0.08)',
-              transition: 'transform 0.3s ease, box-shadow 0.3s ease',
-            }}>
-              <div style={{
-                width: 48,
-                height: 48,
-                borderRadius: 12,
-                background: 'var(--brand-soft)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginBottom: 20,
-              }}>
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="M12 16v-4" />
-                  <path d="M12 8h.01" />
-                </svg>
+          <div className="about-pillars">
+            {[
+              {
+                icon: (
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 16v-4" />
+                    <path d="M12 8h.01" />
+                  </svg>
+                ),
+                title: '使命',
+                desc: '以技术创新和品质坚守，为客户创造超越期望的价值，推动行业可持续发展。',
+                color: 'var(--brand)',
+                bg: 'linear-gradient(135deg, #f0f7ff 0%, #ffffff 100%)',
+                border: 'rgba(37, 99, 235, 0.08)',
+                iconBg: 'var(--brand-soft)',
+              },
+              {
+                icon: (
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                ),
+                title: '愿景',
+                desc: '成为全球客户首选的合作伙伴，以专业与诚信构筑值得信赖的品牌形象。',
+                color: '#16a34a',
+                bg: 'linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%)',
+                border: 'rgba(22, 163, 74, 0.08)',
+                iconBg: '#f0fdf4',
+              },
+              {
+                icon: (
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  </svg>
+                ),
+                title: '价值观',
+                desc: '品质为先、客户至上、持续创新、合作共赢——每一项决策都以此为准则。',
+                color: '#dc2626',
+                bg: 'linear-gradient(135deg, #fef3f2 0%, #ffffff 100%)',
+                border: 'rgba(220, 38, 38, 0.08)',
+                iconBg: '#fef3f2',
+              },
+            ].map((pillar) => (
+              <div key={pillar.title} className="about-pillar">
+                <div className="about-pillar-top" style={{ background: pillar.bg, borderColor: pillar.border }}>
+                  <div className="about-pillar-icon" style={{ background: pillar.iconBg, color: pillar.color }}>
+                    {pillar.icon}
+                  </div>
+                  <h3 className="about-pillar-title">{pillar.title}</h3>
+                  <p className="about-pillar-desc">{pillar.desc}</p>
+                </div>
               </div>
-              <h3 style={{ margin: '0 0 12px', fontSize: 20, fontWeight: 700, color: 'var(--foreground)' }}>使命</h3>
-              <p className="section-copy" style={{ margin: 0, fontSize: 16, lineHeight: 1.85, color: 'rgba(15, 23, 42, 0.78)' }}>
-                以技术创新和品质坚守，为客户创造超越期望的价值，推动行业可持续发展。
-              </p>
-            </div>
-
-            <div className="about-pillar" style={{
-              padding: '36px 32px',
-              borderRadius: 16,
-              background: 'linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%)',
-              border: '1px solid rgba(22, 163, 74, 0.08)',
-              transition: 'transform 0.3s ease, box-shadow 0.3s ease',
-            }}>
-              <div style={{
-                width: 48,
-                height: 48,
-                borderRadius: 12,
-                background: '#f0fdf4',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginBottom: 20,
-              }}>
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
-                  <circle cx="12" cy="12" r="3" />
-                </svg>
-              </div>
-              <h3 style={{ margin: '0 0 12px', fontSize: 20, fontWeight: 700, color: 'var(--foreground)' }}>愿景</h3>
-              <p className="section-copy" style={{ margin: 0, fontSize: 16, lineHeight: 1.85, color: 'rgba(15, 23, 42, 0.78)' }}>
-                成为全球客户首选的合作伙伴，以专业与诚信构筑值得信赖的品牌形象。
-              </p>
-            </div>
-
-            <div className="about-pillar" style={{
-              padding: '36px 32px',
-              borderRadius: 16,
-              background: 'linear-gradient(135deg, #fef3f2 0%, #ffffff 100%)',
-              border: '1px solid rgba(220, 38, 38, 0.08)',
-              transition: 'transform 0.3s ease, box-shadow 0.3s ease',
-            }}>
-              <div style={{
-                width: 48,
-                height: 48,
-                borderRadius: 12,
-                background: '#fef3f2',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginBottom: 20,
-              }}>
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#dc2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                </svg>
-              </div>
-              <h3 style={{ margin: '0 0 12px', fontSize: 20, fontWeight: 700, color: 'var(--foreground)' }}>价值观</h3>
-              <p className="section-copy" style={{ margin: 0, fontSize: 16, lineHeight: 1.85, color: 'rgba(15, 23, 42, 0.78)' }}>
-                品质为先、客户至上、持续创新、合作共赢——每一项决策都以此为准则。
-              </p>
-            </div>
+            ))}
           </div>
 
           {/* 企业优势数据 */}
-          <div className="about-stats" style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-            gap: 32,
-            marginTop: 56,
-            padding: '40px 0',
-            borderTop: '1px solid var(--line)',
-          }}>
+          <div className="about-stats">
             {[
               { value: '5+', label: '年行业经验' },
               { value: '200+', label: '服务客户' },
               { value: '50+', label: '专业技术团队' },
               { value: '99%', label: '客户满意度' },
             ].map((stat) => (
-              <div key={stat.label} style={{ textAlign: 'center' }}>
-                <div style={{ fontSize: 'clamp(2rem, 4vw, 3rem)', fontWeight: 800, color: 'var(--brand)', lineHeight: 1.1, letterSpacing: '-0.02em' }}>{stat.value}</div>
-                <div style={{ marginTop: 8, fontSize: 14, color: 'rgba(15, 23, 42, 0.6)', fontWeight: 500, letterSpacing: '0.02em' }}>{stat.label}</div>
+              <div key={stat.label} className="about-stat-item">
+                <div className="about-stat-value">{stat.value}</div>
+                <div className="about-stat-label">{stat.label}</div>
               </div>
             ))}
           </div>
 
           {/* 了解更多 */}
-          <div style={{ marginTop: 8 }}>
-            <Link href="/company" className="about-cta-link" style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 8,
-              fontSize: 15,
-              fontWeight: 600,
-              color: 'var(--brand)',
-              textDecoration: 'none',
-              transition: 'gap 0.3s ease',
-            }}>
+          <div className="about-footer">
+            <Link href="/company" className="about-cta-btn">
               了解更多关于我们
-              <span style={{ transition: 'transform 0.3s ease' }}>→</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
             </Link>
           </div>
         </div>
@@ -375,6 +335,220 @@ export default async function HomePage() {
       </section>
 
       <style dangerouslySetInnerHTML={{ __html: `
+        /* 关于我们模块样式 */
+        .about-section {
+          padding: 80px 0;
+          background: linear-gradient(180deg, #ffffff 0%, #f8fafc 50%, #ffffff 100%);
+          position: relative;
+          overflow: hidden;
+        }
+
+        .about-shell {
+          max-width: 1200px;
+          margin: 0 auto;
+          padding: 0 24px;
+        }
+
+        .about-header {
+          text-align: center;
+          margin-bottom: 40px;
+        }
+
+        .about-eyebrow {
+          color: var(--brand);
+          font-size: 13px;
+          font-weight: 600;
+          letter-spacing: 0.15em;
+          text-transform: uppercase;
+          margin-bottom: 12px;
+        }
+
+        .about-title {
+          font-size: clamp(2rem, 4vw, 2.75rem);
+          font-weight: 800;
+          letter-spacing: -0.02em;
+          margin: 0 0 16px;
+          background: linear-gradient(135deg, var(--foreground) 0%, rgba(26, 32, 44, 0.8) 100%);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+        }
+
+        .about-subtitle {
+          font-size: 17px;
+          color: rgba(26, 32, 44, 0.6);
+          max-width: 560px;
+          margin: 0 auto;
+          line-height: 1.7;
+        }
+
+        .about-intro {
+          background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+          border: 1px solid var(--line);
+          border-radius: var(--radius-lg);
+          padding: 32px 36px;
+          margin-bottom: 40px;
+          max-width: 900px;
+          margin-left: auto;
+          margin-right: auto;
+          position: relative;
+        }
+
+        .about-intro .section-copy {
+          color: rgba(26, 32, 44, 0.85);
+          font-size: 17px;
+          line-height: 2;
+          margin: 0;
+        }
+
+        .about-pillars {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 24px;
+          margin-bottom: 56px;
+        }
+
+        .about-pillar {
+          position: relative;
+          transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .about-pillar:hover {
+          transform: translateY(-8px);
+        }
+
+        .about-pillar-top {
+          padding: 36px 32px;
+          border-radius: var(--radius-lg);
+          border: 1px solid;
+          transition: box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+          height: 100%;
+        }
+
+        .about-pillar:hover .about-pillar-top {
+          box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08), 0 8px 16px rgba(37, 99, 235, 0.08);
+        }
+
+        .about-pillar-icon {
+          width: 48px;
+          height: 48px;
+          border-radius: 12px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin-bottom: 20px;
+          transition: transform 0.3s ease;
+        }
+
+        .about-pillar:hover .about-pillar-icon {
+          transform: scale(1.1) rotate(-4deg);
+        }
+
+        .about-pillar-title {
+          margin: 0 0 12px;
+          font-size: 20px;
+          font-weight: 700;
+          color: var(--foreground);
+        }
+
+        .about-pillar-desc {
+          margin: 0;
+          font-size: 15px;
+          line-height: 1.8;
+          color: rgba(26, 32, 44, 0.7);
+        }
+
+        .about-stats {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 32px;
+          padding: 48px 40px;
+          background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+          border: 1px solid var(--line);
+          border-radius: var(--radius-lg);
+          position: relative;
+          overflow: hidden;
+          margin-bottom: 48px;
+        }
+
+        .about-stats::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: radial-gradient(circle at 80% 20%, rgba(37, 99, 235, 0.04) 0%, transparent 60%);
+          pointer-events: none;
+        }
+
+        .about-stat-item {
+          text-align: center;
+          position: relative;
+          z-index: 1;
+        }
+
+        .about-stat-item:not(:last-child)::after {
+          content: '';
+          position: absolute;
+          right: -16px;
+          top: 10%;
+          bottom: 10%;
+          width: 1px;
+          background: linear-gradient(to bottom, transparent, var(--line), transparent);
+        }
+
+        .about-stat-value {
+          font-size: clamp(2rem, 4vw, 3rem);
+          font-weight: 800;
+          line-height: 1.1;
+          letter-spacing: -0.02em;
+          color: var(--brand);
+        }
+
+        .about-stat-label {
+          margin-top: 10px;
+          font-size: 14px;
+          color: rgba(100, 116, 139, 0.9);
+          font-weight: 500;
+          letter-spacing: 0.02em;
+        }
+
+        .about-footer {
+          text-align: center;
+        }
+
+        .about-cta-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 10px;
+          padding: 16px 32px;
+          background: var(--surface);
+          color: var(--brand);
+          font-size: 15px;
+          font-weight: 600;
+          text-decoration: none;
+          border-radius: 999px;
+          border: 2px solid rgba(37, 99, 235, 0.2);
+          transition: all 0.3s ease;
+        }
+
+        .about-cta-btn:hover {
+          background: var(--brand);
+          color: white;
+          border-color: var(--brand);
+          transform: translateY(-2px);
+          box-shadow: 0 8px 24px var(--brand-glow);
+        }
+
+        .about-cta-btn svg {
+          transition: transform 0.3s ease;
+        }
+
+        .about-cta-btn:hover svg {
+          transform: translateX(4px);
+        }
+
         /* 产品展示模块样式 */
         .products-section {
           padding: 80px 0;
@@ -1100,9 +1274,30 @@ export default async function HomePage() {
             padding: 56px 0;
           }
 
+          .about-intro {
+            padding: 24px;
+            margin-bottom: 32px;
+          }
+
+          .about-pillars {
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin-bottom: 40px;
+          }
+
           .about-stats {
             grid-template-columns: repeat(2, 1fr);
             gap: 24px;
+            padding: 32px 24px;
+          }
+
+          .about-stat-item:not(:last-child)::after {
+            display: none;
+          }
+
+          .about-cta-btn {
+            padding: 12px 28px;
+            font-size: 14px;
           }
 
           .home-news-section {
@@ -1119,8 +1314,18 @@ export default async function HomePage() {
             padding: 40px 0;
           }
 
+          .about-intro {
+            padding: 20px;
+          }
+
           .about-pillars {
             grid-template-columns: 1fr;
+          }
+
+          .about-stats {
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 28px 20px;
           }
 
           .home-news-section {
