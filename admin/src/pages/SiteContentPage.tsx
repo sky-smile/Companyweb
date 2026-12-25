@@ -1,29 +1,20 @@
 import { useEffect, useState } from 'react';
 import { Button, Card, Form, Input, Space, Tabs, Typography } from 'antd';
 import { SaveOutlined } from '@ant-design/icons';
-import { RichTextEditor, StatusSwitch } from '../components/common';
+import { RichTextEditor } from '../components/common';
 import { siteContentService } from '../services/site-content-service';
-import { SitePageItem, UpdateSiteSettingsPayload } from '../types/site-content';
+import { SitePageItem } from '../types/site-content';
 import { useMessage } from '../hooks/useMessage';
 
 export function SiteContentPage() {
   const [pageForm] = Form.useForm<SitePageItem>();
-  const [loading, setLoading] = useState(false);
   const [currentPageKey, setCurrentPageKey] = useState('home');
   const message = useMessage();
 
   async function loadPage(pageKey: string) {
     const page = await siteContentService.getSitePage(pageKey);
+    pageForm.resetFields();
     pageForm.setFieldsValue(page);
-  }
-
-  async function loadData(pageKey = currentPageKey) {
-    setLoading(true);
-    try {
-      await loadPage(pageKey);
-    } finally {
-      setLoading(false);
-    }
   }
 
   async function handleSavePage(values: SitePageItem) {
@@ -33,7 +24,7 @@ export function SiteContentPage() {
   }
 
   useEffect(() => {
-    void loadData('home');
+    void loadPage('home');
   }, []);
 
   return (
@@ -41,7 +32,7 @@ export function SiteContentPage() {
       <div>
         <Typography.Title level={2} style={{ marginBottom: 8 }}>页面内容</Typography.Title>
         <Typography.Text type="secondary">
-          管理首页、联系我们等页面内容。Banner 管理和站点设置请在左侧菜单中操作。
+          首页企业介绍为品牌固定文案，不在后台维护；此处仅保留首页 SEO 信息和联系我们页面内容。Banner 管理和站点设置请在左侧菜单中操作。
         </Typography.Text>
       </div>
 
@@ -59,23 +50,19 @@ export function SiteContentPage() {
             children: (
               <Card extra={<Button icon={<SaveOutlined />} type="primary" onClick={() => void pageForm.submit()}>保存页面</Button>}>
                 <Form layout="vertical" form={pageForm} onFinish={handleSavePage}>
-                  <Form.Item label="标题" name="title" rules={[{ required: true, message: '请输入标题' }]}>
+                  <Form.Item
+                    label="标题"
+                    name="title"
+                    rules={[{ required: true, message: '请输入标题' }]}
+                    tooltip="SEO 标题未填写时作为页面标题"
+                  >
                     <Input placeholder="页面标题" />
-                  </Form.Item>
-                  <Form.Item label="正文" name="content">
-                    <RichTextEditor height={400} placeholder="请输入首页介绍内容..." />
-                  </Form.Item>
-                  <Form.Item label="附加 JSON" name="extraJson">
-                    <Input.TextArea rows={3} placeholder='可选，如 {"advantages": [...]}' />
                   </Form.Item>
                   <Form.Item label="SEO 标题" name="seoTitle">
                     <Input placeholder="搜索引擎显示的标题" />
                   </Form.Item>
                   <Form.Item label="SEO 描述" name="seoDescription">
                     <Input.TextArea rows={3} placeholder="搜索引擎显示的描述" />
-                  </Form.Item>
-                  <Form.Item label="状态" name="status" valuePropName="value" getValueFromEvent={(checked: boolean) => checked ? 1 : 0}>
-                    <StatusSwitch checkedLabel="发布" uncheckedLabel="草稿" />
                   </Form.Item>
                 </Form>
               </Card>
@@ -96,11 +83,8 @@ export function SiteContentPage() {
                   <Form.Item label="SEO 标题" name="seoTitle">
                     <Input placeholder="搜索引擎显示的标题" />
                   </Form.Item>
-                  <Form.Item label="SEO 描述" name="seoDescription">
+                  <Form.Item label="SEO 描述" name="seoDescription" tooltip="SEO 描述为空时将使用正文内容作为补充">
                     <Input.TextArea rows={3} placeholder="搜索引擎显示的描述" />
-                  </Form.Item>
-                  <Form.Item label="状态" name="status" valuePropName="value" getValueFromEvent={(checked: boolean) => checked ? 1 : 0}>
-                    <StatusSwitch checkedLabel="发布" uncheckedLabel="草稿" />
                   </Form.Item>
                 </Form>
               </Card>

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
@@ -9,10 +9,11 @@ import { publicService } from '@/services/public-service';
 import { BackToTop } from '@/components/BackToTop';
 
 // 加载 Inter 字体
-const inter = Inter({
-  subsets: ['latin'],
+const inter = localFont({
+  src: './fonts/Inter-latin.woff2',
   display: 'swap',
   variable: '--font-inter',
+  weight: '100 900',
 });
 
 export async function generateMetadata(): Promise<Metadata> {

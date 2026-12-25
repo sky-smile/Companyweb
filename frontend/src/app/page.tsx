@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { HeroBanner } from '@/components/HeroBanner';
 import { SectionHeading } from '@/components/SectionHeading';
-import { RichContent } from '@/components/RichContent';
+import { CompanyOverview } from '@/components/CompanyOverview';
 import { buildMetadata, pickDescription } from '@/lib/seo';
 import { publicService } from '@/services/public-service';
 
@@ -57,12 +57,7 @@ export default async function HomePage() {
           </div>
 
           {/* 企业简介 */}
-          <div className="about-intro">
-            <RichContent
-              content={home.page.content || '我们致力于以创新技术和卓越品质，为客户创造可持续的价值，成为行业值得信赖的合作伙伴。'}
-              className="section-copy"
-            />
-          </div>
+          <CompanyOverview />
 
           {/* 使命 · 愿景 · 价值观 */}
           <div className="about-pillars">
@@ -380,25 +375,6 @@ export default async function HomePage() {
           max-width: 560px;
           margin: 0 auto;
           line-height: 1.7;
-        }
-
-        .about-intro {
-          background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-          border: 1px solid var(--line);
-          border-radius: var(--radius-lg);
-          padding: 32px 36px;
-          margin-bottom: 40px;
-          max-width: 900px;
-          margin-left: auto;
-          margin-right: auto;
-          position: relative;
-        }
-
-        .about-intro .section-copy {
-          color: rgba(26, 32, 44, 0.85);
-          font-size: 17px;
-          line-height: 2;
-          margin: 0;
         }
 
         .about-pillars {
@@ -1274,11 +1250,6 @@ export default async function HomePage() {
             padding: 56px 0;
           }
 
-          .about-intro {
-            padding: 24px;
-            margin-bottom: 32px;
-          }
-
           .about-pillars {
             grid-template-columns: 1fr;
             gap: 20px;
@@ -1312,10 +1283,6 @@ export default async function HomePage() {
 
           .about-section {
             padding: 40px 0;
-          }
-
-          .about-intro {
-            padding: 20px;
           }
 
           .about-pillars {
