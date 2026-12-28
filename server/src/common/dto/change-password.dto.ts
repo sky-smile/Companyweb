@@ -3,7 +3,7 @@ import { IsStrongPassword } from '@/common/validators/password.validator';
 
 export class ChangePasswordDto {
   @IsString()
-  @MinLength(10)
+  @MinLength(1)
   @MaxLength(50)
   oldPassword!: string;
 

@@ -72,13 +72,17 @@ export function SettingsPage() {
             name="newPassword"
             rules={[
               { required: true, message: '请输入新密码' },
-              { min: 8, message: '密码至少 8 个字符' },
+              { min: 10, message: '新密码至少 10 个字符' },
+              {
+                pattern: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/,
+                message: '新密码需包含大小写字母和数字',
+              },
             ]}
             hasFeedback
           >
             <Input.Password
               prefix={<LockOutlined />}
-              placeholder="请输入新密码（至少 8 个字符）"
+              placeholder="请输入新密码（至少 10 个字符，需大小写字母和数字）"
             />
           </Form.Item>
 

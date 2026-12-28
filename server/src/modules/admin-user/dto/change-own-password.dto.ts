@@ -1,13 +1,14 @@
 import { IsString, MaxLength, MinLength } from 'class-validator';
+import { IsStrongPassword } from '@/common/validators/password.validator';
 
 export class ChangeOwnPasswordDto {
   @IsString()
-  @MinLength(10)
+  @MinLength(1)
   @MaxLength(50)
   oldPassword!: string;
 
   @IsString()
-  @MinLength(10)
+  @IsStrongPassword()
   @MaxLength(50)
   newPassword!: string;
 }
