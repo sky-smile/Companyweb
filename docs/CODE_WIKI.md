@@ -909,9 +909,9 @@ JWT_REFRESH_EXPIRES_IN=7d   # Refresh Token 有效期
 
 ### Q4: 如何启用 HTTPS？
 
-1. 在 `docker/nginx/ssl/` 放置证书
-2. 修改 `docker/nginx/docker-compose.conf` 配置
-3. 重启 Nginx 服务
+1. 在 Lucky 中为业务域名添加整站反向代理，目标为 `http://127.0.0.1:8088`；为 `admin.业务域名` 添加指向 `http://127.0.0.1:8089` 的子规则（可按需启用访问认证）
+2. 在 Lucky 中申请证书，开启 HTTPS 跳转和 HSTS，保留原始 `Host`，并为 `www`、`admin` 配置 DNS 解析
+3. 项目 nginx 仅负责内部 HTTP 路由，不再配置证书或 443 监听
 
 ---
 

@@ -13,7 +13,7 @@ ARG VITE_FRONTEND_URL
 
 # 安装依赖
 COPY package.json pnpm-lock.yaml* ./
-RUN corepack enable && pnpm install
+RUN npm install -g pnpm@10.7.1 && pnpm install --no-frozen-lockfile
 
 # 复制源码
 COPY . .
@@ -36,8 +36,8 @@ COPY --from=builder /app/dist /usr/share/nginx/html
 
 # 健康检查
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider http://localhost:3000/ || exit 1
+  CMD wget --no-verbose --tries=1 --spider http://localhost:80/ || exit 1
 
-EXPOSE 3000
+EXPOSE 80
 
 CMD ["nginx", "-g", "daemon off;"]

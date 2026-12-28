@@ -40,8 +40,10 @@ docker compose up -d                # 构建并启动所有服务
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d mariadb  # 仅启动数据库（开发用）
 docker compose logs -f [service]    # 查看服务日志
 docker compose ps                   # 查看服务状态
-curl http://localhost/api/health    # 验证 API 健康状态
+curl http://127.0.0.1:8088/api/health  # 验证内部网关的 API 健康状态
 ```
+
+生产环境的公网入口（域名、HTTPS、证书、访问控制）由飞牛 NAS 上的 Lucky 管理。项目内 nginx 仅绑定宿主机回环地址、处理路径路由：`127.0.0.1:8088` 为主站网关，`127.0.0.1:8089` 为管理后台网关。主站由 `业务域名`/`www` 访问；后台由 `admin.业务域名` 根路径访问，使用后台自身登录认证，主域名 `/admin`、`/api/admin` 不再提供后台。如需额外的网关级访问控制，可在 Lucky 后台子规则中启用基本认证或网页认证。
 
 ### 默认管理员账号
 
@@ -120,8 +122,9 @@ curl http://localhost/api/health    # 验证 API 健康状态
 3. **ISR 缓存**：frontend 根布局有 `export const dynamic = 'force-dynamic'`，覆盖所有 ISR 缓存策略，生产部署前应移除
 4. **中文文件名**：上传时需 `fixFilenameEncoding()` 处理 busboy Latin-1 解码问题
 5. **权限双重定义**：添加新权限必须同时更新 `server/src/database/seeds/auth.seed.ts` 和 `admin/src/config/permissions.ts`
-6. **Admin 路径前缀**：管理后台部署在 `/admin/` 路径下，路由跳转必须使用 `/admin/login` 而非 `/login`
-7. **服务端渲染 API 地址**：Next.js SSR 时需使用容器内部地址（`http://server:4000/api`），客户端使用相对路径（`/api`）
+6. **Admin 部署路径**：管理后台构建 `base` 为 `/`，部署在 `admin.业务域名` 根路径，路由跳转使用 `/login` 等根相对路径，不要再加 `/admin/` 前缀；`/api/*` 在后台域名下同源转发
+7. **生产入口**：域名、HTTPS 和访问控制由 Lucky 负责，nginx 只做内部 HTTP 路由；主站网关不提供 `/admin`、`/api/admin`，后台统一经 `admin.业务域名` 访问，当前仅依赖后台自身登录认证，可按需在 Lucky 增加网关认证
+8. **服务端渲染 API 地址**：Next.js 服务端渲染时需使用容器内部地址（`http://server:4000/api`），客户端使用相对路径（`/api`）
 
 ## 关键文件路径
 
@@ -135,4 +138,4 @@ curl http://localhost/api/health    # 验证 API 健康状态
 | `admin/src/layouts/AdminLayout.tsx` | 管理后台布局和菜单过滤 |
 | `frontend/app/layout.tsx` | 官网全局布局（Header/Footer/SEO） |
 | `frontend/lib/api.ts` | 官网 ISR 数据获取封装 |
-| `docker/nginx/docker-compose.conf` | Nginx 反向代理路由规则 |
+| `docker/nginx/docker-compose.conf` | Nginx 内部 HTTP 网关路由规则（不含域名和 TLS） |

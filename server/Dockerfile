@@ -8,11 +8,11 @@ FROM node:lts-alpine AS builder
 WORKDIR /app
 
 # 安装 pnpm
-RUN corepack enable && corepack prepare pnpm@latest --activate
+RUN npm install -g pnpm@10.7.1
 
 # 安装依赖
 COPY package.json ./
-RUN pnpm install
+RUN pnpm install --no-frozen-lockfile
 
 # 复制源码
 COPY . .

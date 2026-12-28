@@ -25,20 +25,26 @@ nano .env
 - `JWT_ACCESS_SECRET` - JWT 访问密钥（至少 16 字符）
 - `JWT_REFRESH_SECRET` - JWT 刷新密钥（至少 16 字符）
 
-### 3. SSL 证书（可选，用于 HTTPS）
+### 3. Lucky 公网入口
 
-```bash
-# 创建 SSL 目录
-mkdir -p docker/nginx/ssl
+飞牛 NAS 上的 Lucky 负责域名、HTTPS 证书和公网 80/443，项目内 nginx 提供两个只绑定宿主机回环地址的内部 HTTP 网关：主站 `127.0.0.1:8088`、管理后台 `127.0.0.1:8089`。项目不保存证书。
 
-# 使用 Let's Encrypt（推荐）
-certbot certonly --nginx -d yourdomain.com
+在 Lucky 中添加以下子规则：
 
-# 或使用自签名证书（仅用于测试）
-openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
-  -keyout docker/nginx/ssl/key.pem \
-  -out docker/nginx/ssl/cert.pem
-```
+| 用途 | 前端域名 | 后端/目标 |
+|------|----------|-----------|
+| 主站 | `业务域名`、`www.业务域名` | `http://127.0.0.1:8088` |
+| 管理后台 | `admin.业务域名` | `http://127.0.0.1:8089`，可按需启用访问认证 |
+| 旧后台兼容（可选） | `业务域名/admin`、`www.业务域名/admin` | 重定向到 `https://admin.业务域名/` |
+
+并为 `www`、`admin` 配置 DNS 解析（可 CNAME 到主域名）。Lucky 中需要：
+
+- 保留原始 `Host`，覆盖写入 `X-Real-IP`、`X-Forwarded-For`、`X-Forwarded-Proto`。可使用“追加客户端 IP 到指定 Header”写入 `X-Real-IP`，并在自定义参数中设置 `proxy_set_header X-Forwarded-For $remote_addr;`。
+- 由 Lucky 申请证书、开启 HTTP 跳转和 HSTS；证书需覆盖裸域、`www`、`admin`（通配符证书即可）。
+- 将请求体限制设为不小于 10MB、读取超时不少于 300 秒。
+- 后台使用自身登录认证和 JWT 权限校验，如需额外防护可在后台子域名启用基本认证或网页认证；主站网关不再提供 `/admin` 和 `/api/admin`。
+
+后台通过 `admin.业务域名` 根路径访问，静态资源路径为 `/assets/`，接口仍为同源的 `/api/*`。如果 Lucky 不在同一台机器或不能访问宿主机回环地址，可通过根目录 `.env` 的 `WEB_GATEWAY_BIND_IP`、`WEB_GATEWAY_PORT`、`ADMIN_GATEWAY_BIND_IP`、`ADMIN_GATEWAY_PORT` 调整绑定，并限制只有 Lucky 能访问这些端口。
 
 ### 4. 构建和启动
 
@@ -73,11 +79,12 @@ exit
 
 | 服务 | 地址 | 说明 |
 |------|------|------|
-| 官网 | http://localhost | 通过 Nginx 访问 |
-| 管理后台 | http://localhost/admin | 通过 Nginx 访问 |
-| API | http://localhost/api | 通过 Nginx 访问 |
-| 直接访问 admin | http://localhost:4100 | 仅开发模式 |
-| 直接访问 frontend | http://localhost:3001 | 仅开发模式 |
+| 官网 | `https://业务域名/`、`https://www.业务域名/` | 经 Lucky 访问 |
+| 管理后台 | `https://admin.业务域名/` | 经 Lucky 访问，使用后台自身登录认证 |
+| API | `https://业务域名/api/`、`https://admin.业务域名/api/` | 主站 API / 后台同源 API |
+| 主站内部网关 | `http://127.0.0.1:8088/` | 仅宿主机本机可访问 |
+| 后台内部网关 | `http://127.0.0.1:8089/` | 仅宿主机本机可访问，供 Lucky 转发后台域名 |
+| 直接访问 frontend | 容器内 `frontend:3001` | 仅开发模式或 Docker 内部调试 |
 
 ## 常用命令
 
@@ -156,7 +163,7 @@ docker compose logs --tail=100
 
 1. 修改所有默认密码和密钥
 2. 配置防火墙规则
-3. 使用 HTTPS（配置 SSL 证书）
+3. 使用 HTTPS（在 Lucky 中申请并自动续期证书）
 4. 定期更新 Docker 镜像
 5. 启用日志审计
 6. 设置备份策略
